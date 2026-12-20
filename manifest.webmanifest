@@ -1,0 +1,19 @@
+{
+  "name": "GrupMate",
+  "short_name": "GrupMate",
+  "description": "Live quizzes, polls, word clouds and Q&A for your class.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#014421",
+  "theme_color": "#014421",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Join a session", "url": "./" },
+    { "name": "Host", "url": "host.html" }
+  ]
+}
