@@ -4,26 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#014421">
-  <link rel="icon" href="img/favicon.png">
-  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="icon" href="img/favicon.png?v=1.5">
+  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/grupmate.css?v=1.4">
+  <link rel="stylesheet" href="css/grupmate.css?v=1.5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="js/config.js?v=1.4"></script>
-  <script src="js/backend.js?v=1.4"></script>
-  <script src="js/common.js?v=1.4"></script>
+  <script src="js/config.js?v=1.5"></script>
+  <script src="js/backend.js?v=1.5"></script>
+  <script src="js/common.js?v=1.5"></script>
   <title>GrupMate — join a session</title>
 </head>
 <body>
   <div class="landing">
     <div class="panel">
-      <div class="brand" style="font-size:2.4rem"><img src="img/logo.png" alt="" class="logo">Grup<b>Mate</b> <span class="beta">BETA</span></div>
+      <div class="brand" style="font-size:2.4rem"><img src="img/logo.png?v=1.5" alt="" class="logo">Grup<b>Mate</b> <span class="beta">BETA</span></div>
       <p class="muted" style="margin-top:.2rem">Live quizzes, polls, word clouds &amp; Q&amp;A</p>
       <form id="joinForm" autocomplete="off">
         <label class="lbl" for="code" style="text-align:left">Enter the code on the screen</label>
-        <input id="code" class="input code-input" inputmode="numeric" maxlength="7" placeholder="123 456" required>
+        <input id="code" class="input code-input" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="13" placeholder="CODE" required>
         <button class="btn block" style="margin-top:1rem;padding:.9rem">Join</button>
       </form>
       <div class="features">
@@ -38,8 +38,8 @@
   <script>
     UB.$('#ft').replaceWith(UB.footer());
     const f = UB.$('#joinForm'), c = UB.$('#code');
-    c.addEventListener('input', () => { const d = c.value.replace(/\D/g, '').slice(0, 6); c.value = d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; });
-    f.addEventListener('submit', (e) => { e.preventDefault(); const d = c.value.replace(/\D/g, ''); if (d.length === 6) location.href = UB.joinUrl(d); else UB.toast('Codes have 6 digits', 'err'); });
+    c.addEventListener('input', () => { const d = UB.normCode(c.value); c.value = /^\d{4,6}$/.test(d) ? d.slice(0, 3) + ' ' + d.slice(3) : d; });
+    f.addEventListener('submit', (e) => { e.preventDefault(); const d = UB.normCode(c.value); if (UB.validCode(d)) location.href = UB.joinUrl(d); else UB.toast('Enter the code on the screen (4–12 letters or numbers)', 'err'); });
     if (UB.api.mode === 'demo') { UB.$('#modeNote').innerHTML = '<span class="demo-badge">DEMO MODE</span> Works only in this browser. Add your Supabase keys in js/config.js to go live.'; UB.$('#hostLink').href = 'host.html' + (location.search.includes('demo') ? '?demo' : ''); }
   </script>
 </body>
