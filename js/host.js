@@ -1,1 +1,1041 @@
-!function(){const{h:e,$:t,$$:s,toast:n}=UB,a=UB.api,o=t("#app"),i=location.search.includes("demo")?"demo&":"",l="grupmate_hosted_"+a.mode;let c=null,r=null,d=[],p=[],u=[],m=[],h=null,g=0,y=null,v=!1,f=null,b=0,w=null,k=null,S=new Set;const U=()=>{try{return JSON.parse(localStorage.getItem(l))||[]}catch(e){return[]}},B=e=>localStorage.setItem(l,JSON.stringify(e)),q=(e,t,s)=>{const n=U().find(t=>t.code===e)||{},a=U().filter(t=>t.code!==e);a.unshift({code:e,key:t,title:s,at:n.at||Date.now(),claimed:n.claimed}),B(a),n.claimed||z(e,t)},T="grupmate_owner_"+a.mode,x=()=>localStorage.getItem(T)||"",A=()=>location.href.split(/[?#]/)[0]+(i?"?demo":"")+"#sync="+x();async function z(e,t){if(x())try{await a.claim(e,t,x()),B(U().map(t=>t.code===e?Object.assign(t,{claimed:!0}):t))}catch(e){}}async function j(){if(!x())return!1;try{for(const e of U().filter(e=>!e.claimed))await z(e.code,e.key);const e=await a.listMine(x()),t=new Set(e.map(e=>e.code)),s=U().filter(e=>!e.claimed||t.has(e.code));return e.forEach(e=>{const t=s.find(t=>t.code===e.code);t?(t.title=e.title,t.key=e.host_key,t.claimed=!0):s.push({code:e.code,key:e.host_key,title:e.title,at:Date.parse(e.created_at||e.updated_at)||Date.now(),claimed:!0})}),s.sort((e,t)=>t.at-e.at),B(s),!0}catch(e){return!1}}function C(e){localStorage.setItem(T,e),B(U().map(e=>Object.assign(e,{claimed:!1})))}const E=(e,t,s)=>{location.href="host.html?"+i+"code="+e+(t?"&present":"")+(s?"&report":"")};function M(...t){return e("div",{class:"topbar"},e("a",{href:"host.html"+(i?"?demo":""),class:"brand",style:{textDecoration:"none",fontSize:"1.35rem"}},e("img",{src:"img/logo.png?v=1.13.4",alt:"",class:"logo"}),"Grup",e("b",{},"Mate")," ",e("span",{class:"beta"},"BETA")),c?e("a",{href:"host.html"+(i?"?demo":""),class:"btn small ghost home-btn",title:"Back to all my sessions"},e("span",{},"🏠"),e("span",{class:"home-txt"}," My sessions")):null,"demo"===a.mode?e("span",{class:"demo-badge",title:"Data stays in this browser. Add Supabase keys in js/config.js to go live."},"DEMO MODE"):null,...t)}let L=!1;function D(){!function(){y&&y();y=null,clearInterval(k),f=null}(),x()&&!L&&(L=!0,j().then(e=>{!e||t("#slideList")||f||D()}));const s=U();o.innerHTML="";const n=e("input",{type:"file",accept:".json,application/json",class:"hidden",onchange:_});o.append(M(e("div",{class:"grow"})),e("div",{class:"home"},e("h1",{style:{marginBottom:".3rem"}},"Your sessions"),e("p",{class:"muted",style:{marginTop:0}},"Quizzes, polls, word clouds and live Q&A for your class, all in one deck."),e("div",{class:"row wrap"},e("button",{class:"btn",onclick:()=>P("Untitled session",[UB.newActivity("quiz")])},"＋ New session"),e("button",{class:"btn ghost",onclick:()=>P("Math 10 — sample deck",UB.sampleDeck())},"✨ Start from a sample"),e("button",{class:"btn ghost",onclick:()=>n.click()},"⬆ Import deck (.json)"),n,e("button",{class:"btn ghost",onclick:I},x()?"🔄 Synced devices":"📲 Sync my devices")),x()?null:e("div",{class:"sync-hint"},e("span",{},"📲 Using GrupMate on another device too?"),e("button",{class:"btn small",onclick:O},"📷 Scan QR to sync"),e("button",{class:"btn small ghost",onclick:I},"Set up sync")),e("h2",{},s.length?"Recent":""),s.length?e("div",{class:"sess-grid"},...s.map(R)):e("p",{class:"muted"},"No sessions yet. Create one above — each session gets its own join code.")),UB.footer())}function R(t){return e("div",{class:"sess"},e("h3",{},t.title||"Untitled"),e("div",{class:"meta"},"Code ",e("b",{},UB.fmtCode(t.code))," · ",new Date(t.at).toLocaleDateString()),e("div",{class:"actions"},e("button",{class:"btn small",onclick:()=>E(t.code)},"✏️ Edit"),e("button",{class:"btn small green",onclick:()=>E(t.code,!0)},"▶ Present"),e("button",{class:"btn small ghost",onclick:()=>E(t.code,!1,!0)},"📈 Report"),e("button",{class:"btn small ghost",title:"Same deck, new code and no responses — e.g. for your next section",onclick:()=>async function(e){const t=await a.getSession(e.code);if(!t)return n("Session not found","err");const s=(t.title||"").replace(/ \(run \d+\)$/,""),o=U().filter(e=>(e.title||"").startsWith(s)).length;P(s+" (run "+(o+1)+")",t.deck,t.settings)}(t)},"🔁 Run again"),e("button",{class:"icon-btn",title:"Delete",onclick:()=>async function(e){if(!confirm('Delete "'+e.title+'" and all its responses? This cannot be undone.'))return;try{await a.deleteSession(e.code,e.key)}catch(e){}B(U().filter(t=>t.code!==e.code)),D()}(t)},"🗑")))}async function P(e,t,s){try{const n=await a.createSession(e,t,s||UB.DEFAULT_SETTINGS);q(n.code,n.host_key,e),E(n.code)}catch(e){n(UB.errorText(e),"err")}}async function O(){let t=null,s=!1;const a=e("video",{playsinline:!0,autoplay:!0,muted:!0,style:{width:"100%",borderRadius:"14px",background:"#000",aspectRatio:"1 / 1",objectFit:"cover"}});a.muted=!0;const o=e("p",{class:"muted center"},"Starting the camera…"),i=oe(e("h3",{},"📷 Scan to sync"),a,o,e("button",{class:"btn block ghost",onclick:()=>l()},"Cancel")),l=()=>{s=!0,t&&t.getTracks().forEach(e=>e.stop()),i.close()};try{if(await(window.jsQR?Promise.resolve():new Promise((e,t)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",s.onload=e,s.onerror=()=>t(new Error("Could not load the scanner. Check your internet connection.")),document.head.append(s)})),!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("This browser cannot use the camera here. Paste the sync link instead.");t=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:!1}),a.srcObject=t,await a.play(),o.textContent="Point the camera at the sync QR code on your other device (📲 Sync my devices)."}catch(e){return o.textContent=e&&"NotAllowedError"===e.name?"Camera access was blocked. Allow the camera for this site in Settings, or paste the sync link instead.":e.message||"The camera is not available.",void(t&&t.getTracks().forEach(e=>e.stop()))}const c=document.createElement("canvas"),r=c.getContext("2d",{willReadFrequently:!0}),d=()=>{if(!s){if(!document.body.contains(a))return l();if(a.readyState>=2&&a.videoWidth){const e=Math.min(1,720/Math.max(a.videoWidth,a.videoHeight));c.width=Math.round(a.videoWidth*e),c.height=Math.round(a.videoHeight*e),r.drawImage(a,0,0,c.width,c.height);const t=window.jsQR(r.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:"attemptBoth"});if(t&&t.data){const e=(t.data.match(/sync=([0-9a-f]{32})/)||[])[1];if(e)return l(),navigator.vibrate&&navigator.vibrate(60),C(e),void j().then(()=>{n("This device is now synced ✅","ok"),L=!0,D()});o.textContent="That QR code is not a GrupMate sync code. Open 📲 Sync my devices on your other device."}}setTimeout(()=>requestAnimationFrame(d),120)}};d()}function I(){const t=e("div",{}),s=oe(e("h3",{},"📲 Sync your devices"),t),a=()=>{t.innerHTML="",x()?t.append(e("p",{style:{marginTop:0}},"✅ Sync is on. Your sessions are saved under your private sync code, so every linked device shows the same list."),e("div",{class:"row wrap",style:{alignItems:"flex-start",gap:"1.2rem"}},e("div",{style:{width:"190px"},html:UB.qrSvg(A(),5)}),e("div",{class:"grow"},e("b",{},"Add another device"),e("ol",{style:{paddingLeft:"1.2rem",margin:".4rem 0"}},e("li",{},"On your phone, open the Camera and scan this QR code."),e("li",{},"GrupMate opens with your sessions."),e("li",{},"Tip: then tap Share → Add to Home Screen.")),e("div",{class:"row"},e("input",{class:"input",value:A(),readonly:!0}),e("button",{class:"btn small ghost",onclick:()=>navigator.clipboard.writeText(A()).then(()=>n("Copied","ok"))},"Copy")))),e("p",{class:"muted",style:{fontSize:".85rem"}},"🔒 Keep this QR and link private: anyone who has them can open and control your sessions."),e("button",{class:"btn small ghost",onclick:()=>{confirm("Unlink this device? Its session list will be cleared here. Your sessions stay safe on your other devices.")&&(localStorage.removeItem(T),B([]),a(),o())}},"Unlink this device")):t.append(e("p",{},"Use the same sessions on your Mac and phone (or a second computer). Turn on sync here, then scan the QR code with your other device."),e("div",{class:"row wrap"},e("button",{class:"btn",onclick:async()=>{C(Array.from(crypto.getRandomValues(new Uint8Array(16))).map(e=>e.toString(16).padStart(2,"0")).join("")),await j(),a(),o()}},"Turn on sync"),e("button",{class:"btn ghost",onclick:()=>{s.close(),O()}},"📷 Scan QR from my other device")),e("label",{class:"lbl"},"Already synced another device? Paste its sync link or code"),(()=>{const t=e("input",{class:"input",placeholder:"https://…#sync=…  or the 32-character code"});return e("div",{class:"row"},t,e("button",{class:"btn small",onclick:async()=>{const e=(t.value.match(/[0-9a-f]{32}/)||[])[0];if(!e)return n("That is not a sync code.","err");C(e),await j(),n("This device is now synced ✅","ok"),a(),o()}},"Link"))})())},o=()=>{const e=s.el;D(),document.body.append(e)};a()}function _(e){const t=e.target.files[0];t&&t.text().then(e=>{try{const s=JSON.parse(e),n=(s.deck||s).map(e=>Object.assign({},e,{id:UB.uid()}));if(!Array.isArray(n)||!n.every(e=>UB.TYPES[e.type]))throw new Error;P(s.title||t.name.replace(/\.json$/,""),n,Object.assign({},UB.DEFAULT_SETTINGS,s.settings||{}))}catch(e){n("That file is not an GrupMate deck.","err")}})}function N(e,t,s){const n=e.findIndex(e=>e[s]===t[s]);n>=0?e[n]=Object.assign({},e[n],t):e.push(t)}const Q=(()=>{let e=!1;return()=>{e||(e=!0,setTimeout(()=>{e=!1,f?qe():t("#report")?ae():t("#slideList")&&G()},400))}})(),H=UB.debounce(async()=>{try{await a.hostUpdate(c.code,r,{deck:c.deck,title:c.title}),v=!1,q(c.code,r,c.title),J("Saved")}catch(e){J("Not saved!"),n(UB.errorText(e),"err")}},600);function F(){v=!0,J("Saving…"),H(),G()}function J(e){const s=t("#saved");s&&(s.textContent=e)}function W(){f=null,clearInterval(k),o.innerHTML="";const t=e("input",{class:"title-input",value:c.title,oninput:e=>{c.title=e.target.value,F()}});o.append(M(t,e("span",{id:"saved",class:"muted",style:{fontSize:".8rem"}},"Saved"),e("button",{class:"btn small ghost",onclick:le,title:"Join link, QR, remote control"},"🔗 ",e("span",{},UB.fmtCode(c.code))),e("button",{class:"icon-btn",title:"Settings",onclick:ie},"⚙️"),e("button",{class:"btn small ghost",onclick:ne,title:"All results on one page"},"📈 Report"),e("button",{class:"icon-btn",title:"Download",onclick:ce},"⬇️"),e("button",{class:"btn small green",onclick:()=>ye()},c.settings.selfPaced?"📊 Results":"▶ Present")),e("div",{class:"editor"},e("div",{class:"slides"},e("div",{id:"slideList"}),e("button",{class:"btn block ghost",style:{marginTop:".6rem"},onclick:$},"＋ Add activity")),e("div",{class:"form"},e("div",{class:"form-inner",id:"formArea"}),UB.footer()))),G(),ee()}function G(){const s=t("#slideList");s&&(s.innerHTML="",c.deck.forEach((t,a)=>{const o=UB.TYPES[t.type],i=UB.isInteractive(t)?UB.forActivity(d,t,c.state).length:null;s.append(e("div",{class:"slide-item"+(a===g?" sel":""),onclick:()=>{g=a,G(),ee()}},e("span",{class:"sn"},String(a+1)),e("span",{class:"ic"},o.icon),e("span",{class:"txt"},t.question||e("i",{class:"muted"},"(no question yet)"),e("small",{},o.label+(i?" · "+i+" responses":""))),e("span",{class:"mini"},e("button",{class:"icon-btn",title:"Move up",onclick:e=>{e.stopPropagation(),Y(a,-1)}},"↑"),e("button",{class:"icon-btn",title:"Move down",onclick:e=>{e.stopPropagation(),Y(a,1)}},"↓"),e("button",{class:"icon-btn",title:"Duplicate",onclick:e=>{e.stopPropagation(),function(e){c.deck.splice(e+1,0,Object.assign(JSON.parse(JSON.stringify(c.deck[e])),{id:UB.uid()})),g=e+1,F(),ee()}(a)}},"⧉"),e("button",{class:"icon-btn",title:"Delete",onclick:e=>{e.stopPropagation(),function(e){if(1===c.deck.length)return n("A deck needs at least one activity.");if(!confirm("Delete this activity?"))return;c.deck.splice(e,1),g=Math.min(g,c.deck.length-1),F(),ee()}(a)}},"✕"))))}))}function Y(e,t){const s=e+t;s<0||s>=c.deck.length||([c.deck[e],c.deck[s]]=[c.deck[s],c.deck[e]],g=s,F(),ee())}function $(){const t=oe(e("h3",{},"Add an activity"),e("div",{class:"type-grid"},...Object.entries(UB.TYPES).map(([s,n])=>e("button",{class:"type-card",onclick:()=>{c.deck.splice(g+1,0,UB.newActivity(s)),g+=1,t(),F(),ee()}},e("span",{class:"ic"},n.icon),e("b",{},n.label),e("small",{},n.hint)))),e("div",{class:"row wrap",style:{marginTop:"1rem"}},e("button",{class:"btn small ghost",onclick:()=>{c.deck.splice(g+1,0,Object.assign(UB.newActivity("rating"),{question:"How are you feeling today?"})),g++,t(),F(),ee()}},"😊 Mood check (1–5)"),e("button",{class:"btn small ghost",onclick:()=>{c.deck.splice(g+1,0,Object.assign(UB.newActivity("quiz"),{options:["True","False"],correct:[0]})),g++,t(),F(),ee()}},"✔✘ True / False quiz"))).close}function V(t,s){return[e("label",{class:"lbl"},t),s]}function K(t,s,n={}){return e("input",Object.assign({class:"input",value:t[s]??"",oninput:e=>{t[s]="number"===n.type?""===e.target.value?"":Number(e.target.value):e.target.value,F()}},n))}function X(t,s,n,a){return e("label",{class:"switch"},e("span",{},n,a?e("small",{},a):null),e("input",{type:"checkbox",checked:!!t[s],onchange:e=>{t[s]=e.target.checked,F()}}))}function Z(t,s,n,a=!0){return e("select",{class:"input",onchange:e=>{t[s]=a?Number(e.target.value):e.target.value,F()}},...n.map(([n,a])=>e("option",{value:n,selected:t[s]==n},a)))}function ee(){const s=t("#formArea");if(!s)return;const a=c.deck[g],o=UB.TYPES[a.type];s.innerHTML="",s.append(e("div",{class:"type-head"},e("span",{style:{fontSize:"1.5rem"}},o.icon),o.label,e("span",{class:"muted",style:{fontWeight:400,fontSize:".85rem"}},"— "+o.hint)));const i=e("textarea",{class:"input",rows:2,placeholder:"slide"===a.type?"Title":"Type your question…",oninput:e=>{a.question=e.target.value,F()}});i.value=a.question||"",s.append(...V("slide"===a.type?"Title":"Question",i)),s.append(e("p",{class:"muted math-tip"},"➗ Math: put it between dollar signs, e.g. ",e("code",{},"$\\frac{1}{2}$"),", ",e("code",{},"$x^2$"),", ",e("code",{},"$\\sqrt{x}$"),". Works in questions, options and answers.")),"leaderboard"!==a.type&&"qa"!==a.type&&s.append(...V("Image link (optional)",K(a,"image",{placeholder:"https://… (.jpg / .png)"})));const l=t=>{const s=e("div",{}),o=()=>{s.innerHTML="",a.options.forEach((i,l)=>{const c=e("input",{class:"input",value:i,placeholder:"Option "+(l+1),oninput:e=>{a.options[l]=e.target.value,F()}});s.append(e("div",{class:"opt-row"},t?e("span",{class:"letter",style:{background:UB.COLORS[l%6]}},UB.SHAPES[l%6]):e("span",{class:"muted",style:{width:"1.4rem"}},String(l+1)),c,t?e("label",{class:"correct",title:"Correct answer"},e("input",{type:"checkbox",checked:(a.correct||[]).includes(l),onchange:e=>{a.correct=(a.correct||[]).filter(e=>e!==l),e.target.checked&&a.correct.push(l),F()}}),"correct"):null,e("button",{class:"icon-btn",title:"Remove",onclick:()=>{if(a.options.length<=2)return n("Keep at least 2 options.");a.options.splice(l,1),a.correct&&(a.correct=a.correct.filter(e=>e!==l).map(e=>e>l?e-1:e)),F(),o()}},"✕")))}),a.options.length<6&&s.append(e("button",{class:"btn small ghost",onclick:()=>{a.options.push(""),F(),o()}},"＋ Add option"))};return o(),s};switch(a.type){case"quiz":s.append(...V("Answers (tick the correct one/s)",l(!0))),s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("Time limit",Z(a,"time",[[5,"5 seconds"],[10,"10 seconds"],[20,"20 seconds"],[30,"30 seconds"],[45,"45 seconds"],[60,"1 minute"],[90,"1.5 minutes"],[120,"2 minutes"],[240,"4 minutes"]]))),e("div",{class:"grow"},...V("Points",Z(a,"points",[[1,"Standard (up to 1000)"],[2,"Double points"],[0,"No points (practice)"]]))))),s.append(X(a,"retry","🔁 Second chance","Self-paced only: a wrong answer gets one retry, for half points")),s.append(e("p",{class:"muted",style:{fontSize:".85rem"}},"Faster correct answers earn more points (500–1000). Streak bonus: +100 per correct answer in a row, up to +500."));break;case"poll":s.append(...V("Options",l(!1))),s.append(X(a,"multi","Allow choosing more than one"));break;case"ranking":s.append(...V("Items to rank",l(!1)));break;case"wordcloud":s.append(...V("Entries per person",Z(a,"maxWords",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]])));break;case"scale":{const t=e("div",{}),n=()=>{t.innerHTML="",a.statements.forEach((s,o)=>t.append(e("div",{class:"opt-row"},e("input",{class:"input",value:s,placeholder:"Statement "+(o+1),oninput:e=>{a.statements[o]=e.target.value,F()}}),e("button",{class:"icon-btn",onclick:()=>{a.statements.length<=1||(a.statements.splice(o,1),F(),n())}},"✕")))),a.statements.length<8&&t.append(e("button",{class:"btn small ghost",onclick:()=>{a.statements.push(""),F(),n()}},"＋ Add statement"))};n(),s.append(...V("Statements",t)),s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("From",Z(a,"min",[[0,"0"],[1,"1"]]))),e("div",{class:"grow"},...V("To",Z(a,"max",[[3,"3"],[4,"4"],[5,"5"],[7,"7"],[10,"10"]]))))),s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("Low label",K(a,"minLabel"))),e("div",{class:"grow"},...V("High label",K(a,"maxLabel")))));break}case"rating":{const t=e("div",{}),n=()=>{t.innerHTML="","emoji"===a.style&&(Array.isArray(a.labels)&&a.labels.length===a.max||(a.labels=UB.emojiSet("faces",a.max)),t.append(e("label",{class:"lbl"},"Emoji for each rating (tap a box to change it)"),e("div",{class:"emoji-row"},...a.labels.map((t,s)=>e("div",{class:"emoji-cell"},e("input",{class:"input emoji-in",value:t,maxlength:8,oninput:e=>{a.labels[s]=e.target.value.trim()||String(s+1),F()}}),e("small",{},String(s+1))))),e("div",{class:"row wrap",style:{marginTop:".6rem",gap:".4rem"}},e("span",{class:"muted",style:{fontSize:".8rem"}},"Presets:"),...Object.entries(UB.EMOJI_SETS).map(([t,s])=>e("button",{class:"btn small ghost",onclick:()=>{a.labels=UB.emojiSet(t,a.max),F(),n()}},UB.emojiSet(t,Math.min(a.max,5)).join("")+" "+s.name))),e("p",{class:"muted",style:{fontSize:".8rem"}},"Any emoji works. On a Mac, press Control + Command + Space to open the emoji picker.")))};s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("Scale",e("select",{class:"input",onchange:e=>{a.max=Number(e.target.value),"emoji"===a.style&&(a.labels=UB.emojiSet("faces",a.max)),F(),n()}},...[3,4,5,7,10].map(t=>e("option",{value:t,selected:a.max==t},"1 to "+t))))),e("div",{class:"grow"},...V("Show options as",e("select",{class:"input",onchange:e=>{a.style=e.target.value,F(),n()}},...[["emoji","😊 Emojis"],["stars","⭐ Stars"],["numbers","🔢 Numbers"]].map(([t,s])=>e("option",{value:t,selected:a.style===t},s))))))),s.append(t),n(),s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("Label for 1 (optional)",K(a,"lowLabel",{placeholder:"e.g. Lowest"}))),e("div",{class:"grow"},...V("Label for highest (optional)",K(a,"highLabel",{placeholder:"e.g. Highest"})))));break}case"number":s.append(e("div",{class:"row"},e("div",{class:"grow"},...V("Correct answer (optional)",K(a,"answer",{type:"number",step:"any"}))),e("div",{class:"grow"},...V("Unit (optional)",K(a,"unit",{placeholder:"e.g. kg, students"}))))),s.append(e("p",{class:"muted",style:{fontSize:".85rem"}},"Shows a histogram with mean and median. If you give the answer, you can reveal it with the 3 closest guesses."));break;case"slide":{const t=e("textarea",{class:"input",rows:6,placeholder:"Text to show (instructions, a problem, notes)…",oninput:e=>{a.body=e.target.value,F()}});t.value=a.body||"",s.append(...V("Text",t));break}case"leaderboard":s.append(X(a,"podium","Show as podium with confetti","Off = top-10 list"));break;case"qa":s.append(e("p",{class:"muted"},"Shows the audience's questions on screen. Students can ask questions anytime from the 🙋 tab on their phones (if Q&A is on in ⚙️ Settings)."))}const r=UB.isInteractive(a)?UB.forActivity(d,a,c.state).length:0;r&&s.append(e("p",{class:"muted",style:{marginTop:"1.5rem",fontSize:".85rem"}},"⚠️ This activity already has "+r+" responses. Changing its options may mix up the results."))}let te="act",se=null;function ne(){f=null,clearInterval(k),document.onkeydown=null,o.innerHTML="",o.append(M(e("span",{class:"rep-title",style:{fontWeight:700,fontSize:"1.05rem",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},"📈 "+c.title),e("button",{class:"btn small ghost",onclick:()=>W()},"✏️ Edit"),e("button",{class:"icon-btn",title:"Download CSV",onclick:re},"⬇️"),e("button",{class:"btn small green",onclick:()=>ye()},c.settings.selfPaced?"📊 Results screen":"▶ Present")),e("div",{class:"report",id:"report"})),ae()}function ae(){const s=t("#report");if(!s)return;const n=window.scrollY,a=c.settings.filter,{total:o,rows:i,hasQuiz:l}=function(){const e=c.deck.filter(UB.isInteractive),t=UB.leaderboard(c.deck,d,p,c.state),s=new Map(p.map(e=>[e.id,{pid:e.id,name:e.nickname,n:0,lastAt:e.joined_at}]));e.forEach(e=>UB.forActivity(d,e,c.state).forEach(e=>{s.has(e.participant_id)||s.set(e.participant_id,{pid:e.participant_id,name:e.nickname,n:0,lastAt:e.created_at});const t=s.get(e.participant_id);t.n++,(!t.lastAt||Date.parse(e.created_at)>Date.parse(t.lastAt))&&(t.lastAt=e.created_at)}));const n=c.deck.some(e=>"quiz"===e.type);return{total:e.length,hasQuiz:n,rows:[...s.values()].map(e=>{const s=t.find(t=>t.pid===e.pid)||{};return Object.assign(e,{score:s.score||0,correct:s.correct||0})}).sort((e,t)=>t.n-e.n||e.name.localeCompare(t.name))}}(),r=i.filter(e=>e.n>=o).length,h=c.deck.filter(e=>"quiz"===e.type).length,g=i.length&&l?Math.round(i.reduce((e,t)=>e+(t.score||0),0)/i.length):null;if(s.innerHTML="",s.append(e("div",{class:"rep-stats"},...[["👥",p.length,"joined"],["✍️",i.filter(e=>e.n>0).length,"answered at least one"],["✅",r,"finished all "+o],null!=g?["🏆",g,"average quiz points"]:null,["🙋",u.filter(e=>"hidden"!==e.status).length+m.length,"questions"+(m.length?" ("+m.length+" private)":"")]].filter(Boolean).map(([t,s,n])=>e("div",{class:"rep-stat"},e("b",{},t+" "+s),e("small",{},n)))),e("div",{class:"row wrap",style:{margin:"1rem 0"}},e("div",{class:"tabs"},e("button",{class:"act"===te?"on":"",onclick:()=>{te="act",ae()}},"📊 By activity"),e("button",{class:"stu"===te?"on":"",onclick:()=>{te="stu",ae()}},"👤 By student")),e("span",{class:"muted",style:{fontSize:".8rem"}},"● Live — updates as answers come in"),c.settings.selfPaced?e("button",{class:"btn small ghost",style:{marginLeft:"auto"},onclick:()=>he({closed:!c.state.closed}).then(()=>ae())},c.state.closed?"🔓 Reopen submissions":"🔒 Close submissions"):null)),"act"===te){c.deck.forEach((t,n)=>{if(!UB.isInteractive(t))return;const o=UB.forActivity(d,t,c.state),i=e("div",{class:"rep-card"},e("div",{class:"rep-head"},e("span",{class:"rep-num"},String(n+1)),e("span",{class:"rep-q"},UB.TYPES[t.type].icon+" "+(UB.clean(t.question,a)||"(no question)")),e("span",{class:"rep-n"},o.length+" / "+p.length))),l=e("div",{class:"rep-res rep-"+t.type});if(i.append(l),o.length){if(UB.renderResults(l,t,o,{filter:a,reveal:!0,names:!0,percent:!1,max:200}),"quiz"===t.type){const s=o.filter(e=>UB.isCorrect(t,e)).length;i.append(e("p",{class:"muted center",style:{margin:".4rem 0 0"}},s+" of "+o.length+" correct ("+Math.round(100*s/o.length)+"%)"))}}else l.append(e("p",{class:"muted center"},"No answers yet."));s.append(i)}),s.append(De());const t=u.filter(e=>"hidden"!==e.status);t.length&&s.append(e("div",{class:"rep-card"},e("div",{class:"rep-head"},e("span",{class:"rep-q"},"🙋 Q&A ("+t.length+")")),...t.sort((e,t)=>t.upvotes-e.upvotes).map(t=>e("div",{class:"rep-qa"},e("b",{},"▲"+t.upvotes),e("div",{class:"rep-qa-body"},e("span",{},UB.clean(t.body,a)),UB.replyBox(t,c.settings)),e("small",{},"Anonymous"===t.nickname?"🕶️ Anonymous":UB.clean(t.nickname,a)),e("button",{class:"icon-btn",title:t.reply?"Edit reply":"Reply",onclick:()=>Le(t)},"💬")))))}else{const t=e("div",{class:"rep-table"});t.append(e("div",{class:"rep-tr rep-th"},e("span",{},"Student"),e("span",{},"Answered"),l?e("span",{},"Quiz"):null,e("span",{},"Last active"))),i.length||t.append(e("p",{class:"muted center"},"No students yet.")),i.forEach(s=>{const n=s.n>=o,i=e("div",{class:"rep-tr"+(se===s.pid?" open":""),onclick:()=>{se=se===s.pid?null:s.pid,ae()}},e("span",{class:"nm"},(n?"✅ ":s.n?"🟡 ":"⚪ ")+UB.clean(s.name,a)),e("span",{},s.n+" / "+o),l?e("span",{},(s.score||0)+" pts · "+(s.correct||0)+"/"+h):null,e("span",{class:"muted"},s.lastAt?new Date(s.lastAt).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""));if(t.append(i),se===s.pid){const n=e("div",{class:"rep-detail"});c.deck.forEach((t,o)=>{if(!UB.isInteractive(t))return;const i=UB.forActivity(d,t,c.state).find(e=>e.participant_id===s.pid);n.append(e("div",{class:"rep-ans"},e("small",{},o+1+". "+UB.clean(t.question,a)),e("span",{},i?UB.clean(UB.answerText(t,i),a)+("quiz"===t.type?UB.isCorrect(t,i)?"  ✔":"  ✘":""):e("i",{class:"muted"},"— not answered"))))}),t.append(n)}}),s.append(t)}window.scrollTo(0,n)}function oe(...t){const s=e("div",{class:"modal-bg",onclick:e=>{e.target===s&&n()}},e("div",{class:"modal"},...t)),n=()=>s.remove();return(f?f.root:document.body).append(s),{close:n,el:s}}function ie(){const t=c.settings,s=(s,o,i)=>e("label",{class:"switch"},e("span",{},o,i?e("small",{},i):null),e("input",{type:"checkbox",checked:!!t[s],onchange:async e=>{t[s]=e.target.checked;try{await a.hostUpdate(c.code,r,{settings:t})}catch(e){n(UB.errorText(e),"err")}if("selfPaced"===s)if(f)qe();else{const t=e.target.closest(".modal-bg");W(),t&&document.body.append(t)}}}));oe(e("h3",{},"⚙️ Session settings"),s("qa","🙋 Audience Q&A","Students can ask and upvote questions anytime"),s("qaAnon","🕶️ Allow anonymous questions","Students can hide their name when asking"),s("qaModeration","🛡️ Moderate questions","New questions wait for your approval"),e("label",{class:"switch"},e("span",{},"💬 Reply as",e("small",{},"Your name on replies, e.g. “Sir Justin”. Blank = “Teacher”.")),e("input",{class:"input",style:{width:"11rem",height:"auto",appearance:"auto"},maxlength:30,placeholder:"Teacher",value:t.replyName||"",onchange:async e=>{t.replyName=e.target.value.trim();try{await a.hostUpdate(c.code,r,{settings:t}),n("Saved.","ok")}catch(e){n(UB.errorText(e),"err")}}})),s("reactions","🎉 Emoji reactions","Floating emojis on the screen"),s("anonymous","🕶️ Anonymous mode",'No nicknames asked; quiz uses "Player #"'),s("filter","🧼 Language filter","Masks common English & Filipino profanity"),s("phoneResults","📱 Show results on phones","After answering, students see the live results"),s("allowRemove","🗑 Students can remove their answers","Not for quizzes. They can still change answers."),s("quizLeaderboard","🏅 Leaderboard after each quiz question"),s("autoReveal","⚡ Auto-reveal quiz answer","When everyone has answered or time runs out"),s("selfPaced","📝 Self-paced mode","Students go through every activity on their own, anytime — like homework. Quizzes time each student separately."),e("div",{class:"row",style:{justifyContent:"flex-end",marginTop:"1rem"}},e("button",{class:"btn",onclick:e=>e.target.closest(".modal-bg").remove()},"Done")))}function le(){const t=UB.joinUrl(c.code),s=location.href.split("?")[0]+"?"+i+"code="+c.code+"#k="+r,o=e=>navigator.clipboard.writeText(e).then(()=>n("Copied","ok"));oe(e("h3",{},"🔗 Share"),e("div",{class:"row wrap",style:{alignItems:"flex-start",gap:"1.5rem"}},e("div",{style:{width:"200px"},html:UB.qrSvg(t,5)}),e("div",{class:"grow"},e("p",{style:{margin:"0 0 .3rem"}},"Students go to ",e("b",{},UB.shortJoin())," and enter"),e("div",{style:{fontSize:"2.6rem",fontWeight:800,color:"var(--maroon)",letterSpacing:".05em"}},UB.fmtCode(c.code)),e("div",{class:"row",style:{marginTop:".6rem"}},e("input",{class:"input",value:t,readonly:!0}),e("button",{class:"btn small",onclick:()=>o(t)},"Copy")))),e("label",{class:"lbl"},"🎮 Host link (keep private)"),e("p",{class:"muted",style:{margin:"0 0 .4rem",fontSize:".85rem"}},"Open this on your phone to use it as a remote, or on another computer to present. Anyone with this link can control the session."),e("div",{class:"row"},e("input",{class:"input",value:s,readonly:!0}),e("button",{class:"btn small ghost",onclick:()=>o(s)},"Copy")),e("label",{class:"lbl"},"✏️ Personalize the code"),(()=>{const t=e("input",{class:"input",value:c.code,maxlength:12,autocapitalize:"characters",spellcheck:"false",style:{textTransform:"uppercase",fontWeight:700,letterSpacing:".08em"},oninput:e=>{const t=UB.normCode(e.target.value);t!==e.target.value&&(e.target.value=t)}});return e("div",{},e("div",{class:"row"},t,e("button",{class:"btn small",onclick:async e=>{const s=UB.normCode(t.value);if(s===c.code)return n("That is already the code.");if(!UB.validCode(s))return n(UB.errorText({code:"bad_code"}),"err");if(!p.length||confirm(p.length+" student(s) already joined with "+c.code+". They will need to join again with "+s+". Change it?")){e.target.disabled=!0;try{await a.changeCode(c.code,r,s);const e=c.code;B(U().map(t=>t.code===e?Object.assign(t,{code:s}):t)),n("Code changed to "+s+" ✅","ok"),E(s)}catch(t){n(UB.errorText(t),"err"),e.target.disabled=!1}}}},"Save code")),e("p",{class:"muted",style:{fontSize:".8rem",margin:".35rem 0 0"}},"4–12 letters or numbers, e.g. MATH10A or MHD2027. Letters are not case-sensitive for students."))})(),"demo"===a.mode?e("p",{class:"muted",style:{fontSize:".8rem"}},"Demo mode: open the join link in other tabs of this same browser to play as students."):null)}function ce(){oe(e("h3",{},"⬇️ Download"),e("div",{class:"row wrap"},e("button",{class:"btn",onclick:re},"📄 Responses (CSV for Excel/Sheets)"),e("button",{class:"btn ghost",onclick:de},"🗂 Deck file (.json) to reuse")))}async function re(){[d,p,u]=await Promise.all([a.listResponses(c.code),a.listParticipants(c.code),a.listQuestions(c.code)]);const e=[["Activity #","Type","Question","Participant","Answer","Correct","Points","Seconds","Submitted"]];c.deck.forEach((t,s)=>{UB.isInteractive(t)&&UB.forActivity(d,t,c.state).forEach(n=>e.push([s+1,UB.TYPES[t.type].label,t.question,n.nickname,UB.answerText(t,n),"quiz"===t.type?UB.isCorrect(t,n)?"yes":"no":"","quiz"===t.type?UB.quizPoints(t,n):"",null!=n.elapsed_ms?(n.elapsed_ms/1e3).toFixed(1):"",new Date(n.created_at).toLocaleString()]))}),u.forEach(t=>e.push(["Q&A","Question",t.body,t.nickname,t.reply?"Reply: "+t.reply:"","",t.upvotes+" upvotes","",new Date(t.created_at).toLocaleString()+" ("+t.status+")"])),await Me(),m.forEach(t=>e.push(["Q&A","Private question",t.body,t.nickname,t.reply?"Reply: "+t.reply:"","","","",new Date(t.created_at).toLocaleString()+" (private, "+("answered"===t.status?"done":"open")+")"]));const t=UB.leaderboard(c.deck,d,p,c.state);t.some(e=>e.score)&&(e.push([]),e.push(["Leaderboard","Rank","Name","Score","Correct"]),t.forEach((t,s)=>e.push(["",s+1,t.name,t.score,t.correct]))),UB.download("GrupMate "+c.title.replace(/[^\w\- ]+/g,"")+" "+c.code+".csv",UB.csv(e))}function de(){UB.download("GrupMate deck "+c.title.replace(/[^\w\- ]+/g,"")+".json",JSON.stringify({title:c.title,settings:c.settings,deck:c.deck},null,2),"application/json")}const pe=()=>c.state.lobby||null==c.state.index?null:c.deck[c.state.index],ue=e=>(c.state.rounds||{})[e.id]||0,me=e=>UB.forActivity(d,e,c.state);async function he(e){c.state=Object.assign({},c.state,e,{ts:Date.now()}),ge(),qe();try{await a.hostUpdate(c.code,r,{state:c.state})}catch(e){n(UB.errorText(e),"err")}}function ge(){const e=pe();e&&"quiz"===e.type&&"question"===c.state.phase&&c.state.nonce!==w&&(w=c.state.nonce,b=Date.now())}function ye(){o.innerHTML="";const t=e("div",{class:"stage"}),n=e("div",{class:"layer"});f={root:t,layer:n,main:e("div",{class:"stage-main"}),top:e("div",{class:"stage-top"}),bottom:e("div",{class:"stage-bottom"})},t.append(f.top,f.main,f.bottom,n),o.append(t),document.onkeydown=e=>{f&&!e.target.matches("input, textarea")&&(["ArrowRight","PageDown"," "].includes(e.key)?(e.preventDefault(),we()):["ArrowLeft","PageUp"].includes(e.key)?(e.preventDefault(),ke()):"h"===e.key?Ue():"f"===e.key?Ae():"q"===e.key?je():"Escape"===e.key&&s(".overlay, .side-panel, .modal-bg",t).forEach(e=>e.remove()))},clearInterval(k),k=setInterval(Be,250),c.state.ts?(ge(),qe()):he({lobby:!0})}function ve(){document.onkeydown=null,document.fullscreenElement&&document.exitFullscreen().catch(()=>{}),location.href="host.html"+(i?"?demo":"")}function fe(){document.onkeydown=null,document.fullscreenElement&&document.exitFullscreen(),W()}function be(e){const t=c.deck[e];if(!t)return;if(c.settings.selfPaced)return he({lobby:!1,index:e,activity:t.id,phase:"quiz"===t.type?"reveal":null,reveal:"number"===t.type,hide:!1,nonce:Date.now()});const s="quiz"===t.type&&me(t).length>0;he({lobby:!1,index:e,activity:t.id,locked:s,reveal:!1,phase:"quiz"===t.type?s?"reveal":"question":null,hide:!1,nonce:Date.now()})}function we(){if(c.state.lobby)return be(0);if(c.settings.selfPaced)return c.state.index<c.deck.length-1?be(c.state.index+1):n("That was the last activity");const e=pe();if(e&&"quiz"===e.type){if("question"===c.state.phase)return Se();if("reveal"===c.state.phase&&c.settings.quizLeaderboard&&e.points)return he({phase:"leaderboard"})}if(e&&"number"===e.type&&""!==e.answer&&null!=e.answer&&!c.state.reveal&&me(e).length)return he({reveal:!0,locked:!0});c.state.index<c.deck.length-1?be(c.state.index+1):n("That was the last activity 🎉")}function ke(){c.state.lobby||(c.state.index>0?be(c.state.index-1):he({lobby:!0,activity:null}))}function Se(){he({phase:"reveal",locked:!0})}function Ue(){he({hide:!c.state.hide})}function Be(){if(!f)return;const e=pe();if(e&&"quiz"===e.type&&"question"===c.state.phase){const s=Math.max(0,1e3*e.time-(Date.now()-b)),n=t(".timer-ring",f.main);n&&(n.style.setProperty("--p",100*s/(1e3*e.time)+"%"),n.firstChild.textContent=Math.ceil(s/1e3)),s<=0&&c.settings.autoReveal&&Se()}const s=t(".countdown",f.root);if(c.state.timer&&c.state.timer.end){const e=Math.max(0,c.state.timer.end-Date.now()),t=Math.floor(e/6e4)+":"+String(Math.floor(e%6e4/1e3)).padStart(2,"0");s&&(s.textContent=e?"⏱ "+t:"⏰ Time's up!",s.classList.toggle("done",!e))}}function qe(){if(!f)return;const t=pe(),n=c.state,a=c.settings.filter,o=n.lobby||t&&("leaderboard"===t.type||"quiz"===t.type&&"leaderboard"===n.phase);f.root.classList.toggle("dark",!!o),f.top.innerHTML="",f.top.append(e("div",{class:"joininfo"},"Join at ",e("b",{style:{fontSize:"1em",letterSpacing:0}},UB.shortJoin())," · code ",e("b",{},UB.fmtCode(c.code))),e("div",{class:"brand"},e("img",{src:"img/logo.png?v=1.13.4",alt:"",class:"logo"}),"Grup",e("b",{},"Mate"))),s(".countdown",f.root).forEach(e=>e.remove()),n.timer&&n.timer.end&&f.root.append(e("div",{class:"countdown",title:"Click to stop",style:{cursor:"pointer"},onclick:()=>he({timer:null})},"⏱"));const i=f.main;if(i.innerHTML="",n.lobby)!function(t){const s=UB.joinUrl(c.code);if(c.settings.selfPaced){const n=Te();return void t.append(e("div",{class:"lobby"},e("div",{class:"qr",html:UB.qrSvg(s,8)}),e("div",{},e("div",{style:{opacity:.85,fontSize:"1.3rem"}},"📝 Self-paced · students answer anytime at ",e("b",{},UB.shortJoin())),e("h1",{},c.title),e("div",{class:"bigcode"+(c.code.length>7?" long":"")},UB.fmtCode(c.code)),e("div",{style:{fontSize:"1.2rem",lineHeight:1.7}},"👥 ",e("b",{},String(p.length))," joined · ✍️ ",e("b",{},String(n.started))," started · ✅ ",e("b",{},String(n.finished))," finished all "+n.total,c.state.closed?e("div",{style:{color:"#ffb4a8",fontWeight:700}},"🔒 Closed: students can no longer answer"):e("div",{style:{opacity:.8}},"🟢 Open: you can close this tab — answers keep coming in")),e("div",{class:"row wrap",style:{marginTop:"1.2rem"}},e("button",{class:"btn gold",style:{fontSize:"1.1rem",padding:".8rem 1.6rem"},onclick:()=>be(0)},"📊 View results ▶"),e("button",{class:"btn ghost",style:{color:"#fff",boxShadow:"inset 0 0 0 1.5px #fff"},onclick:()=>{document.onkeydown=null,document.fullscreenElement&&document.exitFullscreen(),ne()}},"📈 Full report"),e("button",{class:"btn ghost",style:{color:"#fff",boxShadow:"inset 0 0 0 1.5px #fff"},onclick:()=>he({closed:!c.state.closed})},c.state.closed?"🔓 Reopen":"🔒 Close submissions")))))}t.append(e("div",{class:"lobby"},e("div",{class:"qr",html:UB.qrSvg(s,8)}),e("div",{},e("div",{style:{opacity:.85,fontSize:"1.3rem"}},"Go to ",e("b",{},UB.shortJoin())," or scan the QR"),e("h1",{},c.title),e("div",{class:"bigcode"+(c.code.length>7?" long":"")},UB.fmtCode(c.code)),e("div",{style:{fontSize:"1.2rem"}},"👥 ",e("b",{},String(p.length))," joined",p.length?"":" — waiting for players…"),e("div",{class:"names"},...p.slice(-60).map(t=>e("span",{},UB.clean(t.nickname,c.settings.filter)))),e("button",{class:"btn gold",style:{marginTop:"1.4rem",fontSize:"1.2rem",padding:".9rem 2rem"},onclick:()=>be(0)},"Start ▶"))))}(i);else if(t){const s=me(t);if("quiz"===t.type)!function(t,s,n){const a=c.state,o=c.settings.filter;if("leaderboard"===a.phase)return xe(t,!1,"Leaderboard",c.state.index);if(c.settings.selfPaced){t.append(e("div",{class:"stage-q",style:{textAlign:"center"}},UB.clean(s.question,o)));const a=e("div",{class:"stage-res"});t.append(a),UB.renderResults(a,s,n,{filter:o,reveal:!0});const i=n.filter(e=>UB.isCorrect(s,e)).length;return void t.append(e("div",{class:"center muted",style:{fontSize:"1.1rem"}},i+" of "+n.length+" got it right"+(n.length?" ("+Math.round(100*i/n.length)+"%)":"")))}if(t.append(e("div",{class:"stage-q",style:{textAlign:"center"}},UB.clean(s.question,o))),"question"===a.phase)t.append(e("div",{class:"quiz-mid"},e("div",{class:"timer-ring"},e("span",{},String(s.time))),s.image?e("img",{class:"stage-img",src:s.image,alt:"",style:{margin:0}}):e("div",{style:{fontSize:"1.2rem"},class:"muted"},2===s.points?"⭐ Double points!":s.points?"":"Practice — no points"),e("div",{class:"answered-count"},e("b",{},String(n.length)),"answers"))),t.append(e("div",{class:"quiz-opts"},...s.options.map((t,s)=>e("div",{class:"quiz-opt"},e("span",{class:"letter",style:{background:UB.COLORS[s%6]}},UB.SHAPES[s%6]),e("span",{},UB.clean(t,o))))));else{const a=e("div",{class:"stage-res"});t.append(a),UB.renderResults(a,s,n,{filter:o,reveal:!0});const i=n.filter(e=>UB.isCorrect(s,e)).length;t.append(e("div",{class:"center muted",style:{fontSize:"1.1rem"}},i+" of "+n.length+" got it right"+(n.length?" ("+Math.round(100*i/n.length)+"%)":"")))}}(i,t,s);else if("leaderboard"===t.type)xe(i,t.podium,t.question);else if("qa"===t.type)i.append(e("div",{class:"stage-q"},UB.clean(t.question,a))),i.append(Re(!0));else if("slide"===t.type)i.append(e("div",{class:"stage-q",style:{marginTop:"6vh"}},UB.clean(t.question,a))),t.image&&i.append(e("img",{class:"stage-img",src:t.image,alt:""})),i.append(e("div",{class:"slide-body"},t.body||""));else{i.append(e("div",{class:"stage-q"},UB.clean(t.question,a)||e("span",{class:"muted"},"(no question)"))),t.image&&i.append(e("img",{class:"stage-img",src:t.image,alt:""}));const o=e("div",{class:"stage-res"});i.append(o),UB.renderResults(o,t,s,{filter:a,hidden:n.hide,reveal:n.reveal})}}!function(){const t=f.bottom;t.innerHTML="";const s=pe(),n=c.state,a=u.filter(e=>"pending"===e.status).length,o=u.filter(e=>["visible","pinned","pending"].includes(e.status)).length+m.filter(e=>"visible"===e.status).length,i=(t,s,n,a)=>e("button",{class:"icon-btn"+(a?" on":""),title:s,onclick:n},t);let l="▶";!c.settings.selfPaced&&s&&"quiz"===s.type&&"question"===n.phase&&(l="⏭ Reveal");t.append(...[i("◀","Previous (←)",ke),e("button",{class:"btn small",onclick:we,title:"Next (→ / space)"},l),e("span",{class:"stat"},n.lobby?c.settings.selfPaced?"📝 Self-paced":"Lobby":n.index+1+" / "+c.deck.length),c.settings.selfPaced?e("span",{class:"stat"},"✅ "+Te().finished+" finished"):null,e("span",{class:"stat"},"👥 "+p.length+(s&&UB.isInteractive(s)?" · ✍️ "+me(s).length:"")),e("div",{class:"grow"}),s&&UB.isInteractive(s)&&"quiz"!==s.type?i(n.hide?"🙈":"👁",n.hide?"Show results (h)":"Hide results (h)",Ue,n.hide):null,c.settings.selfPaced?i(n.closed?"🔒":"🔓",n.closed?"Reopen the session (students can answer again)":"Close submissions for the whole session",()=>he({closed:!n.closed}),n.closed):s&&UB.isInteractive(s)?i(n.locked?"🔒":"🔓",n.locked?"Unlock responses":"Lock responses",()=>he({locked:!n.locked}),n.locked):null,s&&UB.isInteractive(s)?i("🔄","Clear responses (start this activity over)",()=>{if(!confirm("Start this activity over? Current answers are kept in the database but hidden."))return;const e=Object.assign({},n.rounds||{});e[s.id]=ue(s)+1,he({rounds:e,locked:!1,reveal:!1,phase:"quiz"===s.type?"question":null,nonce:Date.now()})}):null,e("span",{class:"sep"}),i("📱","Join QR (q)",je),c.settings.qa?e("button",{class:"icon-btn",title:"Q&A",onclick:Pe},"🙋",o?e("sup",{style:{color:"var(--maroon)",fontWeight:800}},(a?"⏳":"")+o):null):null,i("🎲","Random student picker",Ce),i("⏱","Countdown timer",Ee,!(!n.timer||!n.timer.end)),i("⛶","Full screen (f)",Ae),i("🏠","Back to all my sessions",ve),i("✕","Exit presenting (back to the editor)",fe)].filter(Boolean))}(),Be()}function Te(){const e=c.deck.filter(UB.isInteractive),t=new Map;return e.forEach(e=>UB.forActivity(d,e,c.state).forEach(e=>t.set(e.participant_id,(t.get(e.participant_id)||0)+1))),{started:t.size,finished:[...t.values()].filter(t=>t>=e.length).length,total:e.length}}function xe(t,s,n,a){const o=UB.leaderboard(c.deck,d,p,c.state,a??1/0).filter(e=>e.score>0||p.length<30),i=c.settings.filter;if(t.append(e("div",{class:"stage-q",style:{textAlign:"center"}},UB.clean(n||"Leaderboard",i))),o.length)if(s){const s=[o[1],o[0],o[2]];t.append(e("div",{class:"podium"},...s.map((t,s)=>t?e("div",{class:"pod p"+[2,1,3][s]},e("div",{class:"who"},UB.clean(t.name,i)),e("div",{class:"pts"},t.score+" pts"),e("div",{class:"block"},["🥈","🥇","🥉"][s])):e("div",{class:"pod"})))),window.confetti&&!f.confettiDone&&(f.confettiDone=!0,setTimeout(()=>window.confetti({particleCount:220,spread:100,origin:{y:.6}}),2200))}else t.append(e("div",{class:"lb"},...o.slice(0,!1===s&&null!=a?5:10).map((t,s)=>e("div",{class:"lb-row",style:{animationDelay:90*s+"ms"}},e("span",{class:"pos"},String(s+1)),e("span",{class:"nm"},UB.clean(t.name,i)),t.streak>1?e("span",{title:"streak"},"🔥"+t.streak):null,t.last?e("span",{class:"gain"},"+"+t.last):null,e("span",{},String(t.score))))));else t.append(e("div",{class:"center big",style:{opacity:.8}},"No quiz scores yet."))}function Ae(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}function ze(...t){s(".overlay",f.root).forEach(e=>e.remove());const n=e("div",{class:"overlay",onclick:e=>{e.target===n&&n.remove()}},e("div",{class:"box"},...t));return f.root.append(n),n}function je(){ze(e("div",{class:"qrbig",html:UB.qrSvg(UB.joinUrl(c.code),10)}),e("div",{style:{fontSize:"1.3rem"}},UB.shortJoin()),e("div",{style:{fontSize:"3rem",fontWeight:800,color:"var(--maroon)"}},UB.fmtCode(c.code)))}function Ce(){const t=e("div",{class:"picker-name"},"🎲"),s=e("input",{type:"checkbox",checked:!0}),a=()=>{const e=s.checked?p.map(e=>e.nickname).filter(e=>!S.has(e)):p.map(e=>e.nickname);if(!e.length)return void(t.textContent=p.length?"Everyone has been picked!":"No one has joined yet");t.classList.remove("done");let n=0,a=50;const o=()=>{if(t.textContent=UB.clean(e[Math.floor(Math.random()*e.length)],c.settings.filter),n++,a*=1.12,n<28)setTimeout(o,a);else{const s=e[Math.floor(Math.random()*e.length)];t.textContent=UB.clean(s,c.settings.filter),t.classList.add("done"),S.add(s),window.confetti&&window.confetti({particleCount:80,spread:70})}};o()};ze(e("h2",{style:{marginTop:0}},"🎲 Random picker"),t,e("div",{class:"row",style:{justifyContent:"center",marginTop:"1rem"}},e("button",{class:"btn",onclick:a},"Spin"),e("label",{class:"row muted",style:{fontSize:".9rem"}},s,"Skip people already picked"),e("button",{class:"btn small ghost",onclick:()=>{S.clear(),n("Picker reset")}},"Reset"))),a()}function Ee(){const t=ze(e("h2",{style:{marginTop:0}},"⏱ Countdown"),e("p",{class:"muted"},"Shows on the screen and on students' phones — great for seatwork."),e("div",{class:"row wrap",style:{justifyContent:"center"}},...[.5,1,2,3,5,10,15].map(s=>e("button",{class:"btn ghost",onclick:()=>{he({timer:{end:Date.now()+6e4*s,dur:6e4*s,id:Date.now()}}),t.remove()}},s<1?"30 s":s+" min"))),e("div",{class:"row",style:{justifyContent:"center",marginTop:".8rem"}},c.state.timer?e("button",{class:"btn small",onclick:()=>{he({timer:null}),t.remove()}},"Stop timer"):null))}async function Me(){if(c&&r)try{const e=await a.listPrivate(c.code,r),t=e=>JSON.stringify(e.map(e=>[e.id,e.status,e.reply||""])),s=t(e)!==t(m);m=e,s&&Q()}catch(e){}}function Le(s,o){const i=e("textarea",{class:"input",rows:5,maxlength:1e3,placeholder:"Type your reply…"});i.value=s.reply||"";const l=async e=>{try{await a.reply(c.code,r,s.id,e),s.reply=e.trim()||null,d.close(),n(e.trim()?"Reply sent.":"Reply removed.","ok"),o&&o(),Q(),t("#report")&&ae()}catch(e){n(UB.errorText(e),"err")}},d=oe(e("h3",{},"💬 Reply to "+(s.private?"a private question":"a question")),e("div",{class:"reply-q"},e("p",{},s.body),e("small",{},("Anonymous"===s.nickname?"🕶️ Anonymous":s.nickname)+(s.private?" · 🔒 only this student will see your reply":" · everyone in the session will see your reply"))),i,e("p",{class:"muted",style:{fontSize:".8rem",margin:".3rem 0 0"}},"Shows as “"+UB.replyLabel(c.settings)+"”. Change the name in ⚙️ Settings."),e("div",{class:"row",style:{justifyContent:"space-between",marginTop:"1rem"}},s.reply?e("button",{class:"btn ghost small",onclick:()=>{confirm("Remove your reply?")&&l("")}},"🗑 Remove reply"):e("span",{}),e("div",{class:"row"},e("button",{class:"btn ghost",onclick:()=>d.close()},"Cancel"),e("button",{class:"btn",onclick:()=>{if(!i.value.trim())return n("Type a reply first.");l(i.value)}},s.reply?"Save":"Send reply"))));setTimeout(()=>i.focus(),50)}function De(){const t=c.settings.filter,s=m.filter(e=>"hidden"!==e.status),o=e("div",{class:"priv-box"},e("div",{class:"priv-head"},"🔒 Private to you ("+s.length+")",e("small",{},"Other students never see these")));s.length||o.append(e("p",{class:"muted",style:{margin:".3rem 0 0",fontSize:".85rem"}},"No private questions yet."));const i=(e,t)=>a.moderate(c.code,r,e.id,t).then(Me).catch(e=>n(UB.errorText(e),"err"));return s.slice().reverse().forEach(s=>o.append(e("div",{class:"qa-item "+("answered"===s.status?"answered":"")},e("div",{class:"qa-body"},e("p",{},UB.clean(s.body,t)),e("small",{},("Anonymous"===s.nickname?"🕶️ Anonymous":UB.clean(s.nickname,t))+" · "+new Date(s.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+("answered"===s.status?" · ✔ done":""))),e("div",{class:"qa-tools"},e("button",{class:"icon-btn",title:s.reply?"Edit reply":"Reply",onclick:()=>Le(Object.assign({private:!0},s),Me)},"💬"),e("button",{class:"icon-btn",title:"answered"===s.status?"Mark not done":"Mark done",onclick:()=>i(s,"answered"===s.status?"visible":"answered")},"✔"),e("button",{class:"icon-btn",title:"Delete",onclick:()=>{confirm("Delete this private question?")&&i(s,"delete")}},"🗑")),UB.replyBox(s,c.settings)))),o}function Re(t){const s=c.settings.filter,o=e("div",{class:"qa-list"+(t?" qa-big":"")}),i=function(e){const t={pinned:0,pending:1,visible:2,answered:3,hidden:4};return u.filter(t=>e||"hidden"!==t.status).sort((e,s)=>t[e.status]-t[s.status]||s.upvotes-e.upvotes||Date.parse(e.created_at)-Date.parse(s.created_at))}(!1).filter(e=>!t||"pending"!==e.status);i.length||o.append(e("div",{class:"muted center big"},"No questions yet. Students can ask from their phones 🙋"));const l=(e,t)=>a.moderate(c.code,r,e.id,t).catch(e=>n(UB.errorText(e),"err"));return i.forEach(t=>o.append(e("div",{class:"qa-item "+t.status},e("div",{class:"qa-votes"},"▲",e("span",{},String(t.upvotes))),e("div",{class:"qa-body"},e("p",{},UB.clean(t.body,s)),e("small",{},(c.settings.anonymous||"Anonymous"===t.nickname?"🕶️ Anonymous":UB.clean(t.nickname,s))+("answered"===t.status?" · ✔ answered":"")+("pending"===t.status?" · waiting for approval":""))),e("div",{class:"qa-tools"},e("button",{class:"icon-btn",title:t.reply?"Edit reply":"Reply",onclick:()=>Le(t)},"💬"),"pending"===t.status?e("button",{class:"icon-btn",title:"Approve",onclick:()=>l(t,"visible")},"✅"):null,"pending"!==t.status?e("button",{class:"icon-btn",title:"pinned"===t.status?"Unpin":"Pin to top",onclick:()=>l(t,"pinned"===t.status?"visible":"pinned")},"📌"):null,"pending"!==t.status?e("button",{class:"icon-btn",title:"answered"===t.status?"Mark unanswered":"Mark answered",onclick:()=>l(t,"answered"===t.status?"visible":"answered")},"✔"):null,e("button",{class:"icon-btn",title:"Hide",onclick:()=>l(t,"hidden")},"🙈"),e("button",{class:"icon-btn",title:"Delete",onclick:()=>{confirm("Delete this question?")&&l(t,"delete")}},"🗑")),UB.replyBox(t,c.settings)))),o}function Pe(){const s=t(".side-panel",f.root);if(s)return void s.remove();const n=e("div",{class:"side-panel"}),a=()=>{n.innerHTML="",n.append(e("div",{class:"row",style:{marginBottom:".6rem"}},e("h3",{class:"grow",style:{margin:0}},"🙋 Questions"),e("button",{class:"icon-btn",onclick:()=>n.remove()},"✕")),De(),Re(!1))};a(),n.redraw=a,f.root.append(n)}const Oe=qe;qe=function(){Oe();const e=f&&t(".side-panel",f.root);e&&e.redraw&&e.redraw()},window.addEventListener("beforeunload",e=>{v&&(e.preventDefault(),e.returnValue="")}),async function(){const e=new URLSearchParams(location.search),t=UB.normCode(e.get("code"))||null,s=new URLSearchParams(location.hash.slice(1)).get("k"),o=new URLSearchParams(location.hash.slice(1)).get("sync");if(o&&/^[0-9a-f]{32}$/.test(o)&&(history.replaceState(null,"",location.pathname+location.search),o!==x()&&(C(o),n("This device is now synced ✅","ok"))),t){const o=s||(U().find(e=>e.code===t)||{}).key;return o?(s&&history.replaceState(null,"",location.pathname+"?"+i+"code="+t),async function(e,t,s){try{if(c=await a.getSession(e),!c)return B(U().filter(t=>t.code!==e)),n("Session not found.","err"),D();r=t,c.settings=Object.assign({},UB.DEFAULT_SETTINGS,c.settings),q(e,t,c.title),[d,p,u]=await Promise.all([a.listResponses(e),a.listParticipants(e),a.listQuestions(e)]),Me(),clearInterval(h),h=setInterval(Me,2e4),y=a.subscribe(e,{session:e=>{const t=e.state||{};(t.ts||0)>((c.state||{}).ts||0)&&(c.state=t,ge()),v||(Array.isArray(e.deck)&&(c.deck=e.deck),e.title&&(c.title=e.title)),e.settings&&(c.settings=Object.assign({},UB.DEFAULT_SETTINGS,e.settings)),Q()},participant:e=>{N(p,e,"id"),Q()},response:e=>{N(d,e,"id"),Q(),function(){const e=pe();if(!f||!e||"quiz"!==e.type||"question"!==c.state.phase||!c.settings.autoReveal)return;const t=me(e).length;p.length&&t>=p.length&&setTimeout(()=>{"question"===c.state.phase&&pe()===e&&Se()},700)}()},question:e=>{N(u,e,"id"),Q()},questionDeleted:e=>{const t=u.length;u=u.filter(t=>t.id!==e),t!==u.length&&Q()},responseDeleted:e=>{const t=d.length;d=d.filter(t=>t.id!==e),t!==d.length&&Q()},reaction:e=>{f&&c.settings.reactions&&UB.floatEmoji(f.layer,e.emoji)}}),"present"===s?ye():"report"===s?ne():W()}catch(e){n(UB.errorText(e),"err"),D()}}(t,o,null!=e.get("present")?"present":null!=e.get("report")?"report":"")):(n("You need the host link to control this session.","err"),D())}D()}()}();
+/* GrupMate — host: sessions list, deck editor, and live presenter.
+ * © 2026 John Justin C. Mesias. All rights reserved.
+ */
+(function () {
+  const { h, $, $$, toast } = UB;
+  const api = UB.api;
+  const app = $('#app');
+  const DEMO_Q = location.search.includes('demo') ? 'demo&' : '';
+  const MINE = 'grupmate_hosted_' + api.mode;
+
+  let S = null, KEY = null;            // session row + host key
+  let responses = [], participants = [], questions = [], privateQs = [], privTimer = null;
+  let sel = 0, unsub = null, dirty = false;
+  let stage = null;                    // presenter DOM refs when presenting
+  let quizStart = 0, quizNonce = null, tick = null, picked = new Set();
+
+  // ---------- my sessions (stored in this browser) ----------
+  const mine = () => { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } };
+  const saveMine = (list) => localStorage.setItem(MINE, JSON.stringify(list));
+  const remember = (code, key, title) => {
+    const old = mine().find((x) => x.code === code) || {};
+    const list = mine().filter((x) => x.code !== code);
+    list.unshift({ code, key, title, at: old.at || Date.now(), claimed: old.claimed });
+    saveMine(list);
+    if (!old.claimed) claim(code, key);
+  };
+
+  // ---------- sync between devices (one private sync code per teacher) ----------
+  const OWNER = 'grupmate_owner_' + api.mode;
+  const owner = () => localStorage.getItem(OWNER) || '';
+  const newOwnerKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const syncLink = () => location.href.split(/[?#]/)[0] + (DEMO_Q ? '?demo' : '') + '#sync=' + owner();
+  async function claim(code, key) {
+    if (!owner()) return;
+    try {
+      await api.claim(code, key, owner());
+      saveMine(mine().map((x) => (x.code === code ? Object.assign(x, { claimed: true }) : x)));
+    } catch (e) { /* not the host or offline: try again next time */ }
+  }
+  async function syncNow() {
+    if (!owner()) return false;
+    try {
+      for (const x of mine().filter((m) => !m.claimed)) await claim(x.code, x.key);
+      const remote = await api.listMine(owner());
+      const codes = new Set(remote.map((r) => r.code));
+      const local = mine().filter((m) => !m.claimed || codes.has(m.code));    // drop sessions deleted on another device
+      remote.forEach((r) => {
+        const x = local.find((m) => m.code === r.code);
+        if (x) { x.title = r.title; x.key = r.host_key; x.claimed = true; }
+        else local.push({ code: r.code, key: r.host_key, title: r.title, at: Date.parse(r.created_at || r.updated_at) || Date.now(), claimed: true });
+      });
+      local.sort((a, b) => b.at - a.at);
+      saveMine(local);
+      return true;
+    } catch (e) { return false; }
+  }
+  function setOwner(k) {
+    localStorage.setItem(OWNER, k);
+    saveMine(mine().map((x) => Object.assign(x, { claimed: false })));
+  }
+
+  // ---------- routing ----------
+  async function route() {
+    const p = new URLSearchParams(location.search);
+    const code = UB.normCode(p.get('code')) || null;
+    const hashKey = new URLSearchParams(location.hash.slice(1)).get('k');
+    const syncKey = new URLSearchParams(location.hash.slice(1)).get('sync');
+    if (syncKey && /^[0-9a-f]{32}$/.test(syncKey)) {
+      history.replaceState(null, '', location.pathname + location.search);
+      if (syncKey !== owner()) { setOwner(syncKey); toast('This device is now synced ✅', 'ok'); }
+    }
+    if (code) {
+      const key = hashKey || (mine().find((x) => x.code === code) || {}).key;
+      if (!key) { toast('You need the host link to control this session.', 'err'); return renderHome(); }
+      if (hashKey) { history.replaceState(null, '', location.pathname + '?' + DEMO_Q + 'code=' + code); }
+      return openSession(code, key, p.get('present') != null ? 'present' : p.get('report') != null ? 'report' : '');
+    }
+    renderHome();
+  }
+  const go = (code, present, report) => { location.href = 'host.html?' + DEMO_Q + 'code=' + code + (present ? '&present' : '') + (report ? '&report' : ''); };
+
+  function topbar(...right) {
+    return h('div', { class: 'topbar' },
+      h('a', { href: 'host.html' + (DEMO_Q ? '?demo' : ''), class: 'brand', style: { textDecoration: 'none', fontSize: '1.35rem' } }, h('img', { src: 'img/logo.png?v=1.13.5', alt: '', class: 'logo' }), 'Grup', h('b', {}, 'Mate'), ' ', h('span', { class: 'beta' }, 'BETA')),
+      S ? h('a', { href: 'host.html' + (DEMO_Q ? '?demo' : ''), class: 'btn small ghost home-btn', title: 'Back to all my sessions' }, h('span', {}, '🏠'), h('span', { class: 'home-txt' }, ' My sessions')) : null,
+      api.mode === 'demo' ? h('span', { class: 'demo-badge', title: 'Data stays in this browser. Add Supabase keys in js/config.js to go live.' }, 'DEMO MODE') : null,
+      ...right);
+  }
+
+  // ---------- HOME ----------
+  let syncedOnce = false;
+  function renderHome() {
+    cleanup();
+    if (owner() && !syncedOnce) { syncedOnce = true; syncNow().then((ok) => { if (ok && !$('#slideList') && !stage) renderHome(); }); }
+    const list = mine();
+    app.innerHTML = '';
+    const fileIn = h('input', { type: 'file', accept: '.json,application/json', class: 'hidden', onchange: importDeck });
+    app.append(
+      topbar(h('div', { class: 'grow' })),
+      h('div', { class: 'home' },
+        h('h1', { style: { marginBottom: '.3rem' } }, 'Your sessions'),
+        h('p', { class: 'muted', style: { marginTop: 0 } }, 'Quizzes, polls, word clouds and live Q&A for your class, all in one deck.'),
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'btn', onclick: () => create('Untitled session', [UB.newActivity('quiz')]) }, '＋ New session'),
+          h('button', { class: 'btn ghost', onclick: () => create('Math 10 — sample deck', UB.sampleDeck()) }, '✨ Start from a sample'),
+          h('button', { class: 'btn ghost', onclick: () => fileIn.click() }, '⬆ Import deck (.json)'), fileIn,
+          h('button', { class: 'btn ghost', onclick: syncModal }, owner() ? '🔄 Synced devices' : '📲 Sync my devices')),
+        owner() ? null : h('div', { class: 'sync-hint' },
+          h('span', {}, '📲 Using GrupMate on another device too?'),
+          h('button', { class: 'btn small', onclick: scanToSync }, '📷 Scan QR to sync'),
+          h('button', { class: 'btn small ghost', onclick: syncModal }, 'Set up sync')),
+        h('h2', {}, list.length ? 'Recent' : ''),
+        list.length ? h('div', { class: 'sess-grid' }, ...list.map(sessCard)) :
+          h('p', { class: 'muted' }, 'No sessions yet. Create one above — each session gets its own join code.')
+      ),
+      UB.footer());
+  }
+  function sessCard(x) {
+    return h('div', { class: 'sess' },
+      h('h3', {}, x.title || 'Untitled'),
+      h('div', { class: 'meta' }, 'Code ', h('b', {}, UB.fmtCode(x.code)), ' · ', new Date(x.at).toLocaleDateString()),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn small', onclick: () => go(x.code) }, '✏️ Edit'),
+        h('button', { class: 'btn small green', onclick: () => go(x.code, true) }, '▶ Present'),
+        h('button', { class: 'btn small ghost', onclick: () => go(x.code, false, true) }, '📈 Report'),
+        h('button', { class: 'btn small ghost', title: 'Same deck, new code and no responses — e.g. for your next section', onclick: () => runAgain(x) }, '🔁 Run again'),
+        h('button', { class: 'icon-btn', title: 'Delete', onclick: () => del(x) }, '🗑')));
+  }
+  async function create(title, deck, settings) {
+    try {
+      const r = await api.createSession(title, deck, settings || UB.DEFAULT_SETTINGS);
+      remember(r.code, r.host_key, title);
+      go(r.code);
+    } catch (e) { toast(UB.errorText(e), 'err'); }
+  }
+  async function runAgain(x) {
+    const s = await api.getSession(x.code);
+    if (!s) return toast('Session not found', 'err');
+    const n = (s.title || '').replace(/ \(run \d+\)$/, '');
+    const runs = mine().filter((m) => (m.title || '').startsWith(n)).length;
+    create(n + ' (run ' + (runs + 1) + ')', s.deck, s.settings);
+  }
+  // ---------- scan a sync QR with the camera (works inside the home-screen app too) ----------
+  function loadJsQR() {
+    if (window.jsQR) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = res; s.onerror = () => rej(new Error('Could not load the scanner. Check your internet connection.'));
+      document.head.append(s);
+    });
+  }
+  async function scanToSync() {
+    let stream = null, stopped = false;
+    const video = h('video', { playsinline: true, autoplay: true, muted: true, style: { width: '100%', borderRadius: '14px', background: '#000', aspectRatio: '1 / 1', objectFit: 'cover' } });
+    video.muted = true;
+    const note = h('p', { class: 'muted center' }, 'Starting the camera…');
+    const m = modal(h('h3', {}, '📷 Scan to sync'), video, note,
+      h('button', { class: 'btn block ghost', onclick: () => stop() }, 'Cancel'));
+    const stop = () => { stopped = true; if (stream) stream.getTracks().forEach((t) => t.stop()); m.close(); };
+    try {
+      await loadJsQR();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('This browser cannot use the camera here. Paste the sync link instead.');
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+      note.textContent = 'Point the camera at the sync QR code on your other device (📲 Sync my devices).';
+    } catch (e) {
+      note.textContent = e && e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site in Settings, or paste the sync link instead.' : (e.message || 'The camera is not available.');
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    const c = document.createElement('canvas'); const ctx = c.getContext('2d', { willReadFrequently: true });
+    const step = () => {
+      if (stopped) return;
+      if (!document.body.contains(video)) return stop();          // modal closed by tapping outside
+      if (video.readyState >= 2 && video.videoWidth) {
+        const sc = Math.min(1, 720 / Math.max(video.videoWidth, video.videoHeight));
+        c.width = Math.round(video.videoWidth * sc); c.height = Math.round(video.videoHeight * sc);
+        ctx.drawImage(video, 0, 0, c.width, c.height);
+        const q = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
+        if (q && q.data) {
+          const k = (q.data.match(/sync=([0-9a-f]{32})/) || [])[1];
+          if (k) {
+            stop();
+            if (navigator.vibrate) navigator.vibrate(60);
+            setOwner(k);
+            syncNow().then(() => { toast('This device is now synced ✅', 'ok'); syncedOnce = true; renderHome(); });
+            return;
+          }
+          note.textContent = 'That QR code is not a GrupMate sync code. Open 📲 Sync my devices on your other device.';
+        }
+      }
+      setTimeout(() => requestAnimationFrame(step), 120);
+    };
+    step();
+  }
+
+  function syncModal() {
+    const box = h('div', {});
+    const m = modal(h('h3', {}, '📲 Sync your devices'), box);
+    const draw = () => {
+      box.innerHTML = '';
+      if (!owner()) {
+        box.append(
+          h('p', {}, 'Use the same sessions on your Mac and phone (or a second computer). Turn on sync here, then scan the QR code with your other device.'),
+          h('div', { class: 'row wrap' },
+            h('button', { class: 'btn', onclick: async () => { setOwner(newOwnerKey()); await syncNow(); draw(); renderHomeBehind(); } }, 'Turn on sync'),
+            h('button', { class: 'btn ghost', onclick: () => { m.close(); scanToSync(); } }, '📷 Scan QR from my other device')),
+          h('label', { class: 'lbl' }, 'Already synced another device? Paste its sync link or code'),
+          (() => {
+            const inp = h('input', { class: 'input', placeholder: 'https://…#sync=…  or the 32-character code' });
+            return h('div', { class: 'row' }, inp, h('button', { class: 'btn small', onclick: async () => {
+              const k = (inp.value.match(/[0-9a-f]{32}/) || [])[0];
+              if (!k) return toast('That is not a sync code.', 'err');
+              setOwner(k); await syncNow(); toast('This device is now synced ✅', 'ok'); draw(); renderHomeBehind();
+            } }, 'Link'));
+          })());
+        return;
+      }
+      box.append(
+        h('p', { style: { marginTop: 0 } }, '✅ Sync is on. Your sessions are saved under your private sync code, so every linked device shows the same list.'),
+        h('div', { class: 'row wrap', style: { alignItems: 'flex-start', gap: '1.2rem' } },
+          h('div', { style: { width: '190px' }, html: UB.qrSvg(syncLink(), 5) }),
+          h('div', { class: 'grow' },
+            h('b', {}, 'Add another device'),
+            h('ol', { style: { paddingLeft: '1.2rem', margin: '.4rem 0' } },
+              h('li', {}, 'On your phone, open the Camera and scan this QR code.'),
+              h('li', {}, 'GrupMate opens with your sessions.'),
+              h('li', {}, 'Tip: then tap Share → Add to Home Screen.')),
+            h('div', { class: 'row' }, h('input', { class: 'input', value: syncLink(), readonly: true }),
+              h('button', { class: 'btn small ghost', onclick: () => navigator.clipboard.writeText(syncLink()).then(() => toast('Copied', 'ok')) }, 'Copy')))),
+        h('p', { class: 'muted', style: { fontSize: '.85rem' } }, '🔒 Keep this QR and link private: anyone who has them can open and control your sessions.'),
+        h('button', { class: 'btn small ghost', onclick: () => {
+          if (!confirm('Unlink this device? Its session list will be cleared here. Your sessions stay safe on your other devices.')) return;
+          localStorage.removeItem(OWNER); saveMine([]); draw(); renderHomeBehind();
+        } }, 'Unlink this device'));
+    };
+    const renderHomeBehind = () => { const bg = m.el; renderHome(); document.body.append(bg); };
+    draw();
+  }
+
+  async function del(x) {
+    if (!confirm('Delete "' + x.title + '" and all its responses? This cannot be undone.')) return;
+    try { await api.deleteSession(x.code, x.key); } catch (e) { /* already gone */ }
+    saveMine(mine().filter((m) => m.code !== x.code));
+    renderHome();
+  }
+  function importDeck(e) {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((t) => {
+      try {
+        const j = JSON.parse(t);
+        const deck = (j.deck || j).map((a) => Object.assign({}, a, { id: UB.uid() }));
+        if (!Array.isArray(deck) || !deck.every((a) => UB.TYPES[a.type])) throw new Error();
+        create(j.title || f.name.replace(/\.json$/, ''), deck, Object.assign({}, UB.DEFAULT_SETTINGS, j.settings || {}));
+      } catch (err) { toast('That file is not an GrupMate deck.', 'err'); }
+    });
+  }
+
+  // ---------- open a session ----------
+  async function openSession(code, key, present) {
+    try {
+      S = await api.getSession(code);
+      if (!S) { saveMine(mine().filter((m) => m.code !== code)); toast('Session not found.', 'err'); return renderHome(); }
+      KEY = key;
+      S.settings = Object.assign({}, UB.DEFAULT_SETTINGS, S.settings);
+      remember(code, key, S.title);
+      [responses, participants, questions] = await Promise.all([api.listResponses(code), api.listParticipants(code), api.listQuestions(code)]);
+      loadPrivate(); clearInterval(privTimer); privTimer = setInterval(loadPrivate, 20000);
+      unsub = api.subscribe(code, {
+        session: (row) => {
+          const inc = row.state || {};
+          if ((inc.ts || 0) > ((S.state || {}).ts || 0)) { S.state = inc; onStateChanged(); }
+          if (!dirty) { if (Array.isArray(row.deck)) S.deck = row.deck; if (row.title) S.title = row.title; }
+          if (row.settings) S.settings = Object.assign({}, UB.DEFAULT_SETTINGS, row.settings);
+          redraw();
+        },
+        participant: (row) => { upsert(participants, row, 'id'); redraw(); },
+        response: (row) => { upsert(responses, row, 'id'); redraw(); maybeAutoReveal(); },
+        question: (row) => { upsert(questions, row, 'id'); redraw(); },
+        questionDeleted: (id) => { const n = questions.length; questions = questions.filter((q) => q.id !== id); if (n !== questions.length) redraw(); },
+        responseDeleted: (id) => { const n = responses.length; responses = responses.filter((r) => r.id !== id); if (n !== responses.length) redraw(); },
+        reaction: (p) => { if (stage && S.settings.reactions) UB.floatEmoji(stage.layer, p.emoji); }
+      });
+      if (present === 'present') startPresenting(); else if (present === 'report') renderReport(); else renderEditor();
+    } catch (e) { toast(UB.errorText(e), 'err'); renderHome(); }
+  }
+  function upsert(arr, row, k) { const i = arr.findIndex((x) => x[k] === row[k]); if (i >= 0) arr[i] = Object.assign({}, arr[i], row); else arr.push(row); }
+  function cleanup() { if (unsub) unsub(); unsub = null; clearInterval(tick); stage = null; }
+  const redraw = (() => { let pending = false; return () => { if (pending) return; pending = true; setTimeout(() => { pending = false; if (stage) renderStage(); else if ($('#report')) renderReportBody(); else if ($('#slideList')) renderSlideList(); }, 400); }; })();
+
+  const saveDeck = UB.debounce(async () => {
+    try { await api.hostUpdate(S.code, KEY, { deck: S.deck, title: S.title }); dirty = false; remember(S.code, KEY, S.title); setSaved('Saved'); }
+    catch (e) { setSaved('Not saved!'); toast(UB.errorText(e), 'err'); }
+  }, 600);
+  function changed() { dirty = true; setSaved('Saving…'); saveDeck(); renderSlideList(); }
+  function setSaved(t) { const s = $('#saved'); if (s) s.textContent = t; }
+
+  // ---------- EDITOR ----------
+  function renderEditor() {
+    stage = null; clearInterval(tick);
+    app.innerHTML = '';
+    const title = h('input', { class: 'title-input', value: S.title, oninput: (e) => { S.title = e.target.value; changed(); } });
+    app.append(
+      topbar(title,
+        h('span', { id: 'saved', class: 'muted', style: { fontSize: '.8rem' } }, 'Saved'),
+        h('button', { class: 'btn small ghost', onclick: shareModal, title: 'Join link, QR, remote control' }, '🔗 ', h('span', {}, UB.fmtCode(S.code))),
+        h('button', { class: 'icon-btn', title: 'Settings', onclick: settingsModal }, '⚙️'),
+        h('button', { class: 'btn small ghost', onclick: renderReport, title: 'All results on one page' }, '📈 Report'),
+        h('button', { class: 'icon-btn', title: 'Download', onclick: exportModal }, '⬇️'),
+        h('button', { class: 'btn small green', onclick: () => startPresenting() }, S.settings.selfPaced ? '📊 Results' : '▶ Present')),
+      h('div', { class: 'editor' },
+        h('div', { class: 'slides' },
+          h('div', { id: 'slideList' }),
+          h('button', { class: 'btn block ghost', style: { marginTop: '.6rem' }, onclick: addModal }, '＋ Add activity')),
+        h('div', { class: 'form' }, h('div', { class: 'form-inner', id: 'formArea' }), UB.footer())));
+    renderSlideList(); renderForm();
+  }
+
+  function renderSlideList() {
+    const box = $('#slideList'); if (!box) return;
+    box.innerHTML = '';
+    S.deck.forEach((a, i) => {
+      const t = UB.TYPES[a.type];
+      const n = UB.isInteractive(a) ? UB.forActivity(responses, a, S.state).length : null;
+      box.append(h('div', { class: 'slide-item' + (i === sel ? ' sel' : ''), onclick: () => { sel = i; renderSlideList(); renderForm(); } },
+        h('span', { class: 'sn' }, String(i + 1)), h('span', { class: 'ic' }, t.icon),
+        h('span', { class: 'txt' }, a.question || h('i', { class: 'muted' }, '(no question yet)'), h('small', {}, t.label + (n ? ' · ' + n + ' responses' : ''))),
+        h('span', { class: 'mini' },
+          h('button', { class: 'icon-btn', title: 'Move up', onclick: (e) => { e.stopPropagation(); move(i, -1); } }, '↑'),
+          h('button', { class: 'icon-btn', title: 'Move down', onclick: (e) => { e.stopPropagation(); move(i, 1); } }, '↓'),
+          h('button', { class: 'icon-btn', title: 'Duplicate', onclick: (e) => { e.stopPropagation(); dup(i); } }, '⧉'),
+          h('button', { class: 'icon-btn', title: 'Delete', onclick: (e) => { e.stopPropagation(); remove(i); } }, '✕'))));
+    });
+  }
+  function move(i, d) { const j = i + d; if (j < 0 || j >= S.deck.length) return; [S.deck[i], S.deck[j]] = [S.deck[j], S.deck[i]]; sel = j; changed(); renderForm(); }
+  function dup(i) { S.deck.splice(i + 1, 0, Object.assign(JSON.parse(JSON.stringify(S.deck[i])), { id: UB.uid() })); sel = i + 1; changed(); renderForm(); }
+  function remove(i) { if (S.deck.length === 1) return toast('A deck needs at least one activity.'); if (!confirm('Delete this activity?')) return; S.deck.splice(i, 1); sel = Math.min(sel, S.deck.length - 1); changed(); renderForm(); }
+
+  function addModal() {
+    const m = modal(h('h3', {}, 'Add an activity'),
+      h('div', { class: 'type-grid' }, ...Object.entries(UB.TYPES).map(([k, t]) =>
+        h('button', { class: 'type-card', onclick: () => { S.deck.splice(sel + 1, 0, UB.newActivity(k)); sel = sel + 1; close(); changed(); renderForm(); } },
+          h('span', { class: 'ic' }, t.icon), h('b', {}, t.label), h('small', {}, t.hint)))),
+      h('div', { class: 'row wrap', style: { marginTop: '1rem' } },
+        h('button', { class: 'btn small ghost', onclick: () => { S.deck.splice(sel + 1, 0, Object.assign(UB.newActivity('rating'), { question: 'How are you feeling today?' })); sel++; close(); changed(); renderForm(); } }, '😊 Mood check (1–5)'),
+        h('button', { class: 'btn small ghost', onclick: () => { S.deck.splice(sel + 1, 0, Object.assign(UB.newActivity('quiz'), { options: ['True', 'False'], correct: [0] })); sel++; close(); changed(); renderForm(); } }, '✔✘ True / False quiz')));
+    const close = m.close;
+  }
+
+  function field(label, input) { return [h('label', { class: 'lbl' }, label), input]; }
+  function inp(a, k, attrs = {}) {
+    return h('input', Object.assign({ class: 'input', value: a[k] ?? '', oninput: (e) => { a[k] = attrs.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value; changed(); } }, attrs));
+  }
+  function sw(a, k, label, sub) {
+    return h('label', { class: 'switch' }, h('span', {}, label, sub ? h('small', {}, sub) : null),
+      h('input', { type: 'checkbox', checked: !!a[k], onchange: (e) => { a[k] = e.target.checked; changed(); } }));
+  }
+  function sel_(a, k, opts, num = true) {
+    return h('select', { class: 'input', onchange: (e) => { a[k] = num ? Number(e.target.value) : e.target.value; changed(); } },
+      ...opts.map(([v, l]) => h('option', { value: v, selected: a[k] == v }, l)));
+  }
+
+  function renderForm() {
+    const box = $('#formArea'); if (!box) return;
+    const a = S.deck[sel]; const t = UB.TYPES[a.type];
+    box.innerHTML = '';
+    box.append(h('div', { class: 'type-head' }, h('span', { style: { fontSize: '1.5rem' } }, t.icon), t.label, h('span', { class: 'muted', style: { fontWeight: 400, fontSize: '.85rem' } }, '— ' + t.hint)));
+    const q = h('textarea', { class: 'input', rows: 2, placeholder: a.type === 'slide' ? 'Title' : 'Type your question…', oninput: (e) => { a.question = e.target.value; changed(); } });
+    q.value = a.question || '';
+    box.append(...field(a.type === 'slide' ? 'Title' : 'Question', q));
+    box.append(h('p', { class: 'muted math-tip' }, '➗ Math: put it between dollar signs, e.g. ', h('code', {}, '$\\frac{1}{2}$'), ', ', h('code', {}, '$x^2$'), ', ', h('code', {}, '$\\sqrt{x}$'), '. Works in questions, options and answers.'));
+    if (a.type !== 'leaderboard' && a.type !== 'qa') box.append(...field('Image link (optional)', inp(a, 'image', { placeholder: 'https://… (.jpg / .png)' })));
+
+    const optionsEditor = (quiz) => {
+      const wrap = h('div', {});
+      const draw = () => {
+        wrap.innerHTML = '';
+        a.options.forEach((o, i) => {
+          const input = h('input', { class: 'input', value: o, placeholder: 'Option ' + (i + 1), oninput: (e) => { a.options[i] = e.target.value; changed(); } });
+          wrap.append(h('div', { class: 'opt-row' },
+            quiz ? h('span', { class: 'letter', style: { background: UB.COLORS[i % 6] } }, UB.SHAPES[i % 6]) : h('span', { class: 'muted', style: { width: '1.4rem' } }, String(i + 1)),
+            input,
+            quiz ? h('label', { class: 'correct', title: 'Correct answer' }, h('input', { type: 'checkbox', checked: (a.correct || []).includes(i), onchange: (e) => {
+              a.correct = (a.correct || []).filter((x) => x !== i); if (e.target.checked) a.correct.push(i); changed();
+            } }), 'correct') : null,
+            h('button', { class: 'icon-btn', title: 'Remove', onclick: () => {
+              if (a.options.length <= 2) return toast('Keep at least 2 options.');
+              a.options.splice(i, 1);
+              if (a.correct) a.correct = a.correct.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x));
+              changed(); draw();
+            } }, '✕')));
+        });
+        if (a.options.length < 6) wrap.append(h('button', { class: 'btn small ghost', onclick: () => { a.options.push(''); changed(); draw(); } }, '＋ Add option'));
+      };
+      draw();
+      return wrap;
+    };
+
+    switch (a.type) {
+      case 'quiz':
+        box.append(...field('Answers (tick the correct one/s)', optionsEditor(true)));
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('Time limit', sel_(a, 'time', [[5, '5 seconds'], [10, '10 seconds'], [20, '20 seconds'], [30, '30 seconds'], [45, '45 seconds'], [60, '1 minute'], [90, '1.5 minutes'], [120, '2 minutes'], [240, '4 minutes']]))),
+          h('div', { class: 'grow' }, ...field('Points', sel_(a, 'points', [[1, 'Standard (up to 1000)'], [2, 'Double points'], [0, 'No points (practice)']])))));
+        box.append(sw(a, 'retry', '🔁 Second chance', 'Self-paced only: a wrong answer gets one retry, for half points'));
+        box.append(h('p', { class: 'muted', style: { fontSize: '.85rem' } }, 'Faster correct answers earn more points (500–1000). Streak bonus: +100 per correct answer in a row, up to +500.'));
+        break;
+      case 'poll':
+        box.append(...field('Options', optionsEditor(false)));
+        box.append(sw(a, 'multi', 'Allow choosing more than one'));
+        break;
+      case 'ranking':
+        box.append(...field('Items to rank', optionsEditor(false)));
+        break;
+      case 'wordcloud':
+        box.append(...field('Entries per person', sel_(a, 'maxWords', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])));
+        break;
+      case 'scale': {
+        const wrap = h('div', {});
+        const draw = () => {
+          wrap.innerHTML = '';
+          a.statements.forEach((s, i) => wrap.append(h('div', { class: 'opt-row' },
+            h('input', { class: 'input', value: s, placeholder: 'Statement ' + (i + 1), oninput: (e) => { a.statements[i] = e.target.value; changed(); } }),
+            h('button', { class: 'icon-btn', onclick: () => { if (a.statements.length <= 1) return; a.statements.splice(i, 1); changed(); draw(); } }, '✕'))));
+          if (a.statements.length < 8) wrap.append(h('button', { class: 'btn small ghost', onclick: () => { a.statements.push(''); changed(); draw(); } }, '＋ Add statement'));
+        };
+        draw();
+        box.append(...field('Statements', wrap));
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('From', sel_(a, 'min', [[0, '0'], [1, '1']]))),
+          h('div', { class: 'grow' }, ...field('To', sel_(a, 'max', [[3, '3'], [4, '4'], [5, '5'], [7, '7'], [10, '10']])))));
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('Low label', inp(a, 'minLabel'))),
+          h('div', { class: 'grow' }, ...field('High label', inp(a, 'maxLabel')))));
+        break;
+      }
+      case 'rating': {
+        const labelsBox = h('div', {});
+        const drawLabels = () => {
+          labelsBox.innerHTML = '';
+          if (a.style !== 'emoji') return;
+          if (!Array.isArray(a.labels) || a.labels.length !== a.max) a.labels = UB.emojiSet('faces', a.max);
+          labelsBox.append(h('label', { class: 'lbl' }, 'Emoji for each rating (tap a box to change it)'),
+            h('div', { class: 'emoji-row' }, ...a.labels.map((e, i) => h('div', { class: 'emoji-cell' },
+              h('input', { class: 'input emoji-in', value: e, maxlength: 8, oninput: (ev) => { a.labels[i] = ev.target.value.trim() || String(i + 1); changed(); } }),
+              h('small', {}, String(i + 1))))),
+            h('div', { class: 'row wrap', style: { marginTop: '.6rem', gap: '.4rem' } },
+              h('span', { class: 'muted', style: { fontSize: '.8rem' } }, 'Presets:'),
+              ...Object.entries(UB.EMOJI_SETS).map(([k, set]) => h('button', { class: 'btn small ghost', onclick: () => { a.labels = UB.emojiSet(k, a.max); changed(); drawLabels(); } }, UB.emojiSet(k, Math.min(a.max, 5)).join('') + ' ' + set.name))),
+            h('p', { class: 'muted', style: { fontSize: '.8rem' } }, 'Any emoji works. On a Mac, press Control + Command + Space to open the emoji picker.'));
+        };
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('Scale', h('select', { class: 'input', onchange: (e) => { a.max = Number(e.target.value); if (a.style === 'emoji') a.labels = UB.emojiSet('faces', a.max); changed(); drawLabels(); } },
+            ...[3, 4, 5, 7, 10].map((v) => h('option', { value: v, selected: a.max == v }, '1 to ' + v))))),
+          h('div', { class: 'grow' }, ...field('Show options as', h('select', { class: 'input', onchange: (e) => { a.style = e.target.value; changed(); drawLabels(); } },
+            ...[['emoji', '😊 Emojis'], ['stars', '⭐ Stars'], ['numbers', '🔢 Numbers']].map(([v, l]) => h('option', { value: v, selected: a.style === v }, l)))))));
+        box.append(labelsBox);
+        drawLabels();
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('Label for 1 (optional)', inp(a, 'lowLabel', { placeholder: 'e.g. Lowest' }))),
+          h('div', { class: 'grow' }, ...field('Label for highest (optional)', inp(a, 'highLabel', { placeholder: 'e.g. Highest' })))));
+        break;
+      }
+      case 'number':
+        box.append(h('div', { class: 'row' },
+          h('div', { class: 'grow' }, ...field('Correct answer (optional)', inp(a, 'answer', { type: 'number', step: 'any' }))),
+          h('div', { class: 'grow' }, ...field('Unit (optional)', inp(a, 'unit', { placeholder: 'e.g. kg, students' })))));
+        box.append(h('p', { class: 'muted', style: { fontSize: '.85rem' } }, 'Shows a histogram with mean and median. If you give the answer, you can reveal it with the 3 closest guesses.'));
+        break;
+      case 'slide': {
+        const b = h('textarea', { class: 'input', rows: 6, placeholder: 'Text to show (instructions, a problem, notes)…', oninput: (e) => { a.body = e.target.value; changed(); } });
+        b.value = a.body || '';
+        box.append(...field('Text', b));
+        break;
+      }
+      case 'leaderboard':
+        box.append(sw(a, 'podium', 'Show as podium with confetti', 'Off = top-10 list'));
+        break;
+      case 'qa':
+        box.append(h('p', { class: 'muted' }, 'Shows the audience\'s questions on screen. Students can ask questions anytime from the 🙋 tab on their phones (if Q&A is on in ⚙️ Settings).'));
+        break;
+    }
+    const n = UB.isInteractive(a) ? UB.forActivity(responses, a, S.state).length : 0;
+    if (n) box.append(h('p', { class: 'muted', style: { marginTop: '1.5rem', fontSize: '.85rem' } }, '⚠️ This activity already has ' + n + ' responses. Changing its options may mix up the results.'));
+  }
+
+  // ---------- REPORT: all results on one page ----------
+  let reportTab = 'act', openStudent = null;
+  function renderReport() {
+    stage = null; clearInterval(tick); document.onkeydown = null;
+    app.innerHTML = '';
+    app.append(
+      topbar(h('span', { class: 'rep-title', style: { fontWeight: 700, fontSize: '1.05rem', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, '📈 ' + S.title),
+        h('button', { class: 'btn small ghost', onclick: () => renderEditor() }, '✏️ Edit'),
+        h('button', { class: 'icon-btn', title: 'Download CSV', onclick: exportCSV }, '⬇️'),
+        h('button', { class: 'btn small green', onclick: () => startPresenting() }, S.settings.selfPaced ? '📊 Results screen' : '▶ Present')),
+      h('div', { class: 'report', id: 'report' }));
+    renderReportBody();
+  }
+  function studentRows() {
+    const acts = S.deck.filter(UB.isInteractive);
+    const lb = UB.leaderboard(S.deck, responses, participants, S.state);
+    const byP = new Map(participants.map((p) => [p.id, { pid: p.id, name: p.nickname, n: 0, lastAt: p.joined_at }]));
+    acts.forEach((a) => UB.forActivity(responses, a, S.state).forEach((r) => {
+      if (!byP.has(r.participant_id)) byP.set(r.participant_id, { pid: r.participant_id, name: r.nickname, n: 0, lastAt: r.created_at });
+      const x = byP.get(r.participant_id); x.n++; if (!x.lastAt || Date.parse(r.created_at) > Date.parse(x.lastAt)) x.lastAt = r.created_at;
+    }));
+    const hasQuiz = S.deck.some((a) => a.type === 'quiz');
+    return { total: acts.length, hasQuiz, rows: [...byP.values()].map((x) => { const l = lb.find((q) => q.pid === x.pid) || {}; return Object.assign(x, { score: l.score || 0, correct: l.correct || 0 }); }).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)) };
+  }
+  function renderReportBody() {
+    const box = $('#report'); if (!box) return;
+    const y = window.scrollY;
+    const f = S.settings.filter;
+    const { total, rows, hasQuiz } = studentRows();
+    const finished = rows.filter((r) => r.n >= total).length;
+    const quizCount = S.deck.filter((a) => a.type === 'quiz').length;
+    const avg = rows.length && hasQuiz ? Math.round(rows.reduce((s, r) => s + (r.score || 0), 0) / rows.length) : null;
+    box.innerHTML = '';
+    box.append(h('div', { class: 'rep-stats' },
+      ...[['👥', participants.length, 'joined'], ['✍️', rows.filter((r) => r.n > 0).length, 'answered at least one'], ['✅', finished, 'finished all ' + total],
+        avg != null ? ['🏆', avg, 'average quiz points'] : null, ['🙋', questions.filter((q) => q.status !== 'hidden').length + privateQs.length, 'questions' + (privateQs.length ? ' (' + privateQs.length + ' private)' : '')]]
+        .filter(Boolean).map(([e, v, l]) => h('div', { class: 'rep-stat' }, h('b', {}, e + ' ' + v), h('small', {}, l)))),
+      h('div', { class: 'row wrap', style: { margin: '1rem 0' } },
+        h('div', { class: 'tabs' },
+          h('button', { class: reportTab === 'act' ? 'on' : '', onclick: () => { reportTab = 'act'; renderReportBody(); } }, '📊 By activity'),
+          h('button', { class: reportTab === 'stu' ? 'on' : '', onclick: () => { reportTab = 'stu'; renderReportBody(); } }, '👤 By student')),
+        h('span', { class: 'muted', style: { fontSize: '.8rem' } }, '● Live — updates as answers come in'),
+        S.settings.selfPaced ? h('button', { class: 'btn small ghost', style: { marginLeft: 'auto' }, onclick: () => setState({ closed: !S.state.closed }).then(() => renderReportBody()) }, S.state.closed ? '🔓 Reopen submissions' : '🔒 Close submissions') : null));
+    if (reportTab === 'act') {
+      S.deck.forEach((a, i) => {
+        if (!UB.isInteractive(a)) return;
+        const rs = UB.forActivity(responses, a, S.state);
+        const card = h('div', { class: 'rep-card' },
+          h('div', { class: 'rep-head' }, h('span', { class: 'rep-num' }, String(i + 1)), h('span', { class: 'rep-q' }, UB.TYPES[a.type].icon + ' ' + (UB.clean(a.question, f) || '(no question)')),
+            h('span', { class: 'rep-n' }, rs.length + ' / ' + participants.length)));
+        const res = h('div', { class: 'rep-res rep-' + a.type });
+        card.append(res);
+        if (!rs.length) res.append(h('p', { class: 'muted center' }, 'No answers yet.'));
+        else {
+          UB.renderResults(res, a, rs, { filter: f, reveal: true, names: true, percent: false, max: 200 });
+          if (a.type === 'quiz') { const c = rs.filter((r) => UB.isCorrect(a, r)).length; card.append(h('p', { class: 'muted center', style: { margin: '.4rem 0 0' } }, c + ' of ' + rs.length + ' correct (' + Math.round((100 * c) / rs.length) + '%)')); }
+        }
+        box.append(card);
+      });
+      box.append(privateList());
+      const qs = questions.filter((q) => q.status !== 'hidden');
+      if (qs.length) box.append(h('div', { class: 'rep-card' }, h('div', { class: 'rep-head' }, h('span', { class: 'rep-q' }, '🙋 Q&A (' + qs.length + ')')),
+        ...qs.sort((a, b) => b.upvotes - a.upvotes).map((q) => h('div', { class: 'rep-qa' }, h('b', {}, '▲' + q.upvotes), h('div', { class: 'rep-qa-body' }, h('span', {}, UB.clean(q.body, f)), UB.replyBox(q, S.settings)), h('small', {}, q.nickname === 'Anonymous' ? '🕶️ Anonymous' : UB.clean(q.nickname, f)), h('button', { class: 'icon-btn', title: q.reply ? 'Edit reply' : 'Reply', onclick: () => replyModal(q) }, '💬')))));
+    } else {
+      const tbl = h('div', { class: 'rep-table' });
+      tbl.append(h('div', { class: 'rep-tr rep-th' }, h('span', {}, 'Student'), h('span', {}, 'Answered'), hasQuiz ? h('span', {}, 'Quiz') : null, h('span', {}, 'Last active')));
+      if (!rows.length) tbl.append(h('p', { class: 'muted center' }, 'No students yet.'));
+      rows.forEach((r) => {
+        const done = r.n >= total;
+        const tr = h('div', { class: 'rep-tr' + (openStudent === r.pid ? ' open' : ''), onclick: () => { openStudent = openStudent === r.pid ? null : r.pid; renderReportBody(); } },
+          h('span', { class: 'nm' }, (done ? '✅ ' : r.n ? '🟡 ' : '⚪ ') + UB.clean(r.name, f)),
+          h('span', {}, r.n + ' / ' + total),
+          hasQuiz ? h('span', {}, (r.score || 0) + ' pts · ' + (r.correct || 0) + '/' + quizCount) : null,
+          h('span', { class: 'muted' }, r.lastAt ? new Date(r.lastAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''));
+        tbl.append(tr);
+        if (openStudent === r.pid) {
+          const det = h('div', { class: 'rep-detail' });
+          S.deck.forEach((a, i) => {
+            if (!UB.isInteractive(a)) return;
+            const resp = UB.forActivity(responses, a, S.state).find((x) => x.participant_id === r.pid);
+            det.append(h('div', { class: 'rep-ans' }, h('small', {}, (i + 1) + '. ' + UB.clean(a.question, f)),
+              h('span', {}, resp ? UB.clean(UB.answerText(a, resp), f) + (a.type === 'quiz' ? (UB.isCorrect(a, resp) ? '  ✔' : '  ✘') : '') : h('i', { class: 'muted' }, '— not answered'))));
+          });
+          tbl.append(det);
+        }
+      });
+      box.append(tbl);
+    }
+    window.scrollTo(0, y);
+  }
+
+  // ---------- modals ----------
+  function modal(...kids) {
+    const bg = h('div', { class: 'modal-bg', onclick: (e) => { if (e.target === bg) close(); } }, h('div', { class: 'modal' }, ...kids));
+    const close = () => bg.remove();
+    (stage ? stage.root : document.body).append(bg);
+    return { close, el: bg };
+  }
+  function settingsModal() {
+    const st = S.settings;
+    const s = (k, label, sub) => h('label', { class: 'switch' }, h('span', {}, label, sub ? h('small', {}, sub) : null),
+      h('input', { type: 'checkbox', checked: !!st[k], onchange: async (e) => { st[k] = e.target.checked; try { await api.hostUpdate(S.code, KEY, { settings: st }); } catch (er) { toast(UB.errorText(er), 'err'); } if (k === 'selfPaced') { if (stage) renderStage(); else { const bg = e.target.closest('.modal-bg'); renderEditor(); if (bg) document.body.append(bg); } } } }));
+    modal(h('h3', {}, '⚙️ Session settings'),
+      s('qa', '🙋 Audience Q&A', 'Students can ask and upvote questions anytime'),
+      s('qaAnon', '🕶️ Allow anonymous questions', 'Students can hide their name when asking'),
+      s('qaModeration', '🛡️ Moderate questions', 'New questions wait for your approval'),
+      h('label', { class: 'switch' }, h('span', {}, '💬 Reply as', h('small', {}, 'Your name on replies, e.g. “Sir Justin”. Blank = “Teacher”.')),
+        h('input', { class: 'input', style: { width: '11rem', height: 'auto', appearance: 'auto' }, maxlength: 30, placeholder: 'Teacher', value: st.replyName || '', onchange: async (e) => { st.replyName = e.target.value.trim(); try { await api.hostUpdate(S.code, KEY, { settings: st }); toast('Saved.', 'ok'); } catch (er) { toast(UB.errorText(er), 'err'); } } })),
+      s('reactions', '🎉 Emoji reactions', 'Floating emojis on the screen'),
+      s('anonymous', '🕶️ Anonymous mode', 'No nicknames asked; quiz uses "Player #"'),
+      s('filter', '🧼 Language filter', 'Masks common English & Filipino profanity'),
+      s('phoneResults', '📱 Show results on phones', 'After answering, students see the live results'),
+      s('allowRemove', '🗑 Students can remove their answers', 'Not for quizzes. They can still change answers.'),
+      s('quizLeaderboard', '🏅 Leaderboard after each quiz question'),
+      s('autoReveal', '⚡ Auto-reveal quiz answer', 'When everyone has answered or time runs out'),
+      s('selfPaced', '📝 Self-paced mode', 'Students go through every activity on their own, anytime — like homework. Quizzes time each student separately.'),
+      h('div', { class: 'row', style: { justifyContent: 'flex-end', marginTop: '1rem' } }, h('button', { class: 'btn', onclick: (e) => e.target.closest('.modal-bg').remove() }, 'Done')));
+  }
+  function shareModal() {
+    const url = UB.joinUrl(S.code);
+    const remote = location.href.split('?')[0] + '?' + DEMO_Q + 'code=' + S.code + '#k=' + KEY;
+    const copy = (t) => navigator.clipboard.writeText(t).then(() => toast('Copied', 'ok'));
+    modal(h('h3', {}, '🔗 Share'),
+      h('div', { class: 'row wrap', style: { alignItems: 'flex-start', gap: '1.5rem' } },
+        h('div', { style: { width: '200px' }, html: UB.qrSvg(url, 5) }),
+        h('div', { class: 'grow' },
+          h('p', { style: { margin: '0 0 .3rem' } }, 'Students go to ', h('b', {}, UB.shortJoin()), ' and enter'),
+          h('div', { style: { fontSize: '2.6rem', fontWeight: 800, color: 'var(--maroon)', letterSpacing: '.05em' } }, UB.fmtCode(S.code)),
+          h('div', { class: 'row', style: { marginTop: '.6rem' } }, h('input', { class: 'input', value: url, readonly: true }), h('button', { class: 'btn small', onclick: () => copy(url) }, 'Copy')))),
+      h('label', { class: 'lbl' }, '🎮 Host link (keep private)'),
+      h('p', { class: 'muted', style: { margin: '0 0 .4rem', fontSize: '.85rem' } }, 'Open this on your phone to use it as a remote, or on another computer to present. Anyone with this link can control the session.'),
+      h('div', { class: 'row' }, h('input', { class: 'input', value: remote, readonly: true }), h('button', { class: 'btn small ghost', onclick: () => copy(remote) }, 'Copy')),
+      h('label', { class: 'lbl' }, '✏️ Personalize the code'),
+      (() => {
+        const inp = h('input', { class: 'input', value: S.code, maxlength: 12, autocapitalize: 'characters', spellcheck: 'false', style: { textTransform: 'uppercase', fontWeight: 700, letterSpacing: '.08em' },
+          oninput: (e) => { const v = UB.normCode(e.target.value); if (v !== e.target.value) e.target.value = v; } });
+        return h('div', {},
+          h('div', { class: 'row' }, inp, h('button', { class: 'btn small', onclick: async (e) => {
+            const next = UB.normCode(inp.value);
+            if (next === S.code) return toast('That is already the code.');
+            if (!UB.validCode(next)) return toast(UB.errorText({ code: 'bad_code' }), 'err');
+            if (participants.length && !confirm(participants.length + ' student(s) already joined with ' + S.code + '. They will need to join again with ' + next + '. Change it?')) return;
+            e.target.disabled = true;
+            try {
+              await api.changeCode(S.code, KEY, next);
+              const old = S.code;
+              saveMine(mine().map((x) => (x.code === old ? Object.assign(x, { code: next }) : x)));
+              toast('Code changed to ' + next + ' ✅', 'ok');
+              go(next);
+            } catch (er) { toast(UB.errorText(er), 'err'); e.target.disabled = false; }
+          } }, 'Save code')),
+          h('p', { class: 'muted', style: { fontSize: '.8rem', margin: '.35rem 0 0' } }, '4–12 letters or numbers, e.g. MATH10A or MHD2027. Letters are not case-sensitive for students.'));
+      })(),
+      api.mode === 'demo' ? h('p', { class: 'muted', style: { fontSize: '.8rem' } }, 'Demo mode: open the join link in other tabs of this same browser to play as students.') : null);
+  }
+  function exportModal() {
+    modal(h('h3', {}, '⬇️ Download'),
+      h('div', { class: 'row wrap' },
+        h('button', { class: 'btn', onclick: exportCSV }, '📄 Responses (CSV for Excel/Sheets)'),
+        h('button', { class: 'btn ghost', onclick: exportDeck }, '🗂 Deck file (.json) to reuse')));
+  }
+  async function exportCSV() {
+    [responses, participants, questions] = await Promise.all([api.listResponses(S.code), api.listParticipants(S.code), api.listQuestions(S.code)]);
+    const rows = [['Activity #', 'Type', 'Question', 'Participant', 'Answer', 'Correct', 'Points', 'Seconds', 'Submitted']];
+    S.deck.forEach((a, i) => {
+      if (!UB.isInteractive(a)) return;
+      UB.forActivity(responses, a, S.state).forEach((r) => rows.push([i + 1, UB.TYPES[a.type].label, a.question, r.nickname, UB.answerText(a, r),
+        a.type === 'quiz' ? (UB.isCorrect(a, r) ? 'yes' : 'no') : '', a.type === 'quiz' ? UB.quizPoints(a, r) : '',
+        r.elapsed_ms != null ? (r.elapsed_ms / 1000).toFixed(1) : '', new Date(r.created_at).toLocaleString()]));
+    });
+    questions.forEach((q) => rows.push(['Q&A', 'Question', q.body, q.nickname, q.reply ? 'Reply: ' + q.reply : '', '', q.upvotes + ' upvotes', '', new Date(q.created_at).toLocaleString() + ' (' + q.status + ')']));
+    await loadPrivate();
+    privateQs.forEach((q) => rows.push(['Q&A', 'Private question', q.body, q.nickname, q.reply ? 'Reply: ' + q.reply : '', '', '', '', new Date(q.created_at).toLocaleString() + ' (private, ' + (q.status === 'answered' ? 'done' : 'open') + ')']));
+    const lb = UB.leaderboard(S.deck, responses, participants, S.state);
+    if (lb.some((x) => x.score)) { rows.push([]); rows.push(['Leaderboard', 'Rank', 'Name', 'Score', 'Correct']); lb.forEach((x, i) => rows.push(['', i + 1, x.name, x.score, x.correct])); }
+    UB.download('GrupMate ' + S.title.replace(/[^\w\- ]+/g, '') + ' ' + S.code + '.csv', UB.csv(rows));
+  }
+  function exportDeck() {
+    UB.download('GrupMate deck ' + S.title.replace(/[^\w\- ]+/g, '') + '.json', JSON.stringify({ title: S.title, settings: S.settings, deck: S.deck }, null, 2), 'application/json');
+  }
+
+  // ---------- PRESENTER ----------
+  const cur = () => (S.state.lobby || S.state.index == null ? null : S.deck[S.state.index]);
+  const roundOf = (a) => ((S.state.rounds || {})[a.id] || 0);
+  const curResponses = (a) => UB.forActivity(responses, a, S.state);
+
+  async function setState(patch) {
+    S.state = Object.assign({}, S.state, patch, { ts: Date.now() });
+    onStateChanged();
+    renderStage();
+    try { await api.hostUpdate(S.code, KEY, { state: S.state }); } catch (e) { toast(UB.errorText(e), 'err'); }
+  }
+  function onStateChanged() {
+    const a = cur();
+    if (a && a.type === 'quiz' && S.state.phase === 'question' && S.state.nonce !== quizNonce) { quizNonce = S.state.nonce; quizStart = Date.now(); }
+  }
+
+  function startPresenting() {
+    app.innerHTML = '';
+    const root = h('div', { class: 'stage' });
+    const layer = h('div', { class: 'layer' });
+    stage = { root, layer, main: h('div', { class: 'stage-main' }), top: h('div', { class: 'stage-top' }), bottom: h('div', { class: 'stage-bottom' }) };
+    root.append(stage.top, stage.main, stage.bottom, layer);
+    app.append(root);
+    document.onkeydown = (e) => {
+      if (!stage || e.target.matches('input, textarea')) return;
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'h') toggleHide();
+      else if (e.key === 'f') fullscreen();
+      else if (e.key === 'q') qrOverlay();
+      else if (e.key === 'Escape') $$('.overlay, .side-panel, .modal-bg', root).forEach((x) => x.remove());
+    };
+    clearInterval(tick);
+    tick = setInterval(onTick, 250);
+    if (!S.state.ts) setState({ lobby: true }); else { onStateChanged(); renderStage(); }
+  }
+  function goHome() {
+    document.onkeydown = null;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    location.href = 'host.html' + (DEMO_Q ? '?demo' : '');
+  }
+  function stopPresenting() {
+    document.onkeydown = null;
+    if (document.fullscreenElement) document.exitFullscreen();
+    renderEditor();
+  }
+
+  function goTo(i) {
+    const a = S.deck[i]; if (!a) return;
+    if (S.settings.selfPaced) return setState({ lobby: false, index: i, activity: a.id, phase: a.type === 'quiz' ? 'reveal' : null, reveal: a.type === 'number', hide: false, nonce: Date.now() });
+    const played = a.type === 'quiz' && curResponses(a).length > 0;
+    setState({ lobby: false, index: i, activity: a.id, locked: played, reveal: false,
+      phase: a.type === 'quiz' ? (played ? 'reveal' : 'question') : null,
+      hide: false, nonce: Date.now() });
+  }
+  function next() {
+    if (S.state.lobby) return goTo(0);
+    if (S.settings.selfPaced) { if (S.state.index < S.deck.length - 1) return goTo(S.state.index + 1); return toast('That was the last activity'); }
+    const a = cur();
+    if (a && a.type === 'quiz') {
+      if (S.state.phase === 'question') return reveal();
+      if (S.state.phase === 'reveal' && S.settings.quizLeaderboard && a.points) return setState({ phase: 'leaderboard' });
+    }
+    if (a && a.type === 'number' && a.answer !== '' && a.answer != null && !S.state.reveal && curResponses(a).length) return setState({ reveal: true, locked: true });
+    if (S.state.index < S.deck.length - 1) goTo(S.state.index + 1);
+    else toast('That was the last activity 🎉');
+  }
+  function prev() {
+    if (S.state.lobby) return;
+    if (S.state.index > 0) goTo(S.state.index - 1); else setState({ lobby: true, activity: null });
+  }
+  function reveal() { setState({ phase: 'reveal', locked: true }); }
+  function toggleHide() { setState({ hide: !S.state.hide }); }
+  function maybeAutoReveal() {
+    const a = cur();
+    if (!stage || !a || a.type !== 'quiz' || S.state.phase !== 'question' || !S.settings.autoReveal) return;
+    const n = curResponses(a).length;
+    if (participants.length && n >= participants.length) setTimeout(() => { if (S.state.phase === 'question' && cur() === a) reveal(); }, 700);
+  }
+  function onTick() {
+    if (!stage) return;
+    const a = cur();
+    if (a && a.type === 'quiz' && S.state.phase === 'question') {
+      const left = Math.max(0, a.time * 1000 - (Date.now() - quizStart));
+      const ring = $('.timer-ring', stage.main);
+      if (ring) { ring.style.setProperty('--p', (100 * left) / (a.time * 1000) + '%'); ring.firstChild.textContent = Math.ceil(left / 1000); }
+      if (left <= 0 && S.settings.autoReveal) reveal();
+    }
+    const cd = $('.countdown', stage.root);
+    if (S.state.timer && S.state.timer.end) {
+      const left = Math.max(0, S.state.timer.end - Date.now());
+      const txt = Math.floor(left / 60000) + ':' + String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+      if (cd) { cd.textContent = left ? '⏱ ' + txt : "⏰ Time's up!"; cd.classList.toggle('done', !left); }
+    }
+  }
+
+  function renderStage() {
+    if (!stage) return;
+    const a = cur(); const st = S.state; const f = S.settings.filter;
+    const dark = st.lobby || (a && (a.type === 'leaderboard' || (a.type === 'quiz' && st.phase === 'leaderboard')));
+    stage.root.classList.toggle('dark', !!dark);
+    // top bar
+    stage.top.innerHTML = '';
+    stage.top.append(
+      h('div', { class: 'joininfo' }, 'Join at ', h('b', { style: { fontSize: '1em', letterSpacing: 0 } }, UB.shortJoin()), ' · code ', h('b', {}, UB.fmtCode(S.code))),
+      h('div', { class: 'brand' }, h('img', { src: 'img/logo.png?v=1.13.5', alt: '', class: 'logo' }), 'Grup', h('b', {}, 'Mate')));
+    $$('.countdown', stage.root).forEach((x) => x.remove());
+    if (st.timer && st.timer.end) stage.root.append(h('div', { class: 'countdown', title: 'Click to stop', style: { cursor: 'pointer' }, onclick: () => setState({ timer: null }) }, '⏱'));
+
+    const m = stage.main; m.innerHTML = '';
+    if (st.lobby) renderLobby(m);
+    else if (a) {
+      const rs = curResponses(a);
+      if (a.type === 'quiz') renderQuizStage(m, a, rs);
+      else if (a.type === 'leaderboard') renderBoard(m, a.podium, a.question);
+      else if (a.type === 'qa') { m.append(h('div', { class: 'stage-q' }, UB.clean(a.question, f))); m.append(qaList(true)); }
+      else if (a.type === 'slide') {
+        m.append(h('div', { class: 'stage-q', style: { marginTop: '6vh' } }, UB.clean(a.question, f)));
+        if (a.image) m.append(h('img', { class: 'stage-img', src: a.image, alt: '' }));
+        m.append(h('div', { class: 'slide-body' }, a.body || ''));
+      } else {
+        m.append(h('div', { class: 'stage-q' }, UB.clean(a.question, f) || h('span', { class: 'muted' }, '(no question)')));
+        if (a.image) m.append(h('img', { class: 'stage-img', src: a.image, alt: '' }));
+        const res = h('div', { class: 'stage-res' }); m.append(res);
+        UB.renderResults(res, a, rs, { filter: f, hidden: st.hide, reveal: st.reveal });
+      }
+    }
+    renderControls();
+    onTick();
+  }
+
+  function selfStats() {
+    const acts = S.deck.filter(UB.isInteractive);
+    const per = new Map();
+    acts.forEach((a) => UB.forActivity(responses, a, S.state).forEach((r) => per.set(r.participant_id, (per.get(r.participant_id) || 0) + 1)));
+    return { started: per.size, finished: [...per.values()].filter((v) => v >= acts.length).length, total: acts.length };
+  }
+  function renderLobby(m) {
+    const url = UB.joinUrl(S.code);
+    if (S.settings.selfPaced) {
+      const st = selfStats();
+      m.append(h('div', { class: 'lobby' },
+        h('div', { class: 'qr', html: UB.qrSvg(url, 8) }),
+        h('div', {},
+          h('div', { style: { opacity: .85, fontSize: '1.3rem' } }, '📝 Self-paced · students answer anytime at ', h('b', {}, UB.shortJoin())),
+          h('h1', {}, S.title),
+          h('div', { class: 'bigcode' + (S.code.length > 7 ? ' long' : '') }, UB.fmtCode(S.code)),
+          h('div', { style: { fontSize: '1.2rem', lineHeight: 1.7 } },
+            '👥 ', h('b', {}, String(participants.length)), ' joined · ✍️ ', h('b', {}, String(st.started)), ' started · ✅ ', h('b', {}, String(st.finished)), ' finished all ' + st.total,
+            S.state.closed ? h('div', { style: { color: '#ffb4a8', fontWeight: 700 } }, '🔒 Closed: students can no longer answer') : h('div', { style: { opacity: .8 } }, '🟢 Open: you can close this tab — answers keep coming in')),
+          h('div', { class: 'row wrap', style: { marginTop: '1.2rem' } },
+            h('button', { class: 'btn gold', style: { fontSize: '1.1rem', padding: '.8rem 1.6rem' }, onclick: () => goTo(0) }, '📊 View results ▶'),
+            h('button', { class: 'btn ghost', style: { color: '#fff', boxShadow: 'inset 0 0 0 1.5px #fff' }, onclick: () => { document.onkeydown = null; if (document.fullscreenElement) document.exitFullscreen(); renderReport(); } }, '📈 Full report'),
+            h('button', { class: 'btn ghost', style: { color: '#fff', boxShadow: 'inset 0 0 0 1.5px #fff' }, onclick: () => setState({ closed: !S.state.closed }) }, S.state.closed ? '🔓 Reopen' : '🔒 Close submissions')))));
+      return;
+    }
+    m.append(h('div', { class: 'lobby' },
+      h('div', { class: 'qr', html: UB.qrSvg(url, 8) }),
+      h('div', {},
+        h('div', { style: { opacity: .85, fontSize: '1.3rem' } }, 'Go to ', h('b', {}, UB.shortJoin()), ' or scan the QR'),
+        h('h1', {}, S.title),
+        h('div', { class: 'bigcode' + (S.code.length > 7 ? ' long' : '') }, UB.fmtCode(S.code)),
+        h('div', { style: { fontSize: '1.2rem' } }, '👥 ', h('b', {}, String(participants.length)), ' joined', participants.length ? '' : ' — waiting for players…'),
+        h('div', { class: 'names' }, ...participants.slice(-60).map((p) => h('span', {}, UB.clean(p.nickname, S.settings.filter)))),
+        h('button', { class: 'btn gold', style: { marginTop: '1.4rem', fontSize: '1.2rem', padding: '.9rem 2rem' }, onclick: () => goTo(0) }, 'Start ▶'))));
+  }
+
+  function renderQuizStage(m, a, rs) {
+    const st = S.state; const f = S.settings.filter;
+    if (st.phase === 'leaderboard') return renderBoard(m, false, 'Leaderboard', S.state.index);
+    if (S.settings.selfPaced) {
+      m.append(h('div', { class: 'stage-q', style: { textAlign: 'center' } }, UB.clean(a.question, f)));
+      const res = h('div', { class: 'stage-res' }); m.append(res);
+      UB.renderResults(res, a, rs, { filter: f, reveal: true });
+      const nC = rs.filter((r) => UB.isCorrect(a, r)).length;
+      m.append(h('div', { class: 'center muted', style: { fontSize: '1.1rem' } }, nC + ' of ' + rs.length + ' got it right' + (rs.length ? ' (' + Math.round((100 * nC) / rs.length) + '%)' : '')));
+      return;
+    }
+    m.append(h('div', { class: 'stage-q', style: { textAlign: 'center' } }, UB.clean(a.question, f)));
+    if (st.phase === 'question') {
+      m.append(h('div', { class: 'quiz-mid' },
+        h('div', { class: 'timer-ring' }, h('span', {}, String(a.time))),
+        a.image ? h('img', { class: 'stage-img', src: a.image, alt: '', style: { margin: 0 } }) : h('div', { style: { fontSize: '1.2rem' }, class: 'muted' }, a.points === 2 ? '⭐ Double points!' : a.points ? '' : 'Practice — no points'),
+        h('div', { class: 'answered-count' }, h('b', {}, String(rs.length)), 'answers')));
+      m.append(h('div', { class: 'quiz-opts' }, ...a.options.map((o, i) => h('div', { class: 'quiz-opt' }, h('span', { class: 'letter', style: { background: UB.COLORS[i % 6] } }, UB.SHAPES[i % 6]), h('span', {}, UB.clean(o, f))))));
+    } else {
+      const res = h('div', { class: 'stage-res' }); m.append(res);
+      UB.renderResults(res, a, rs, { filter: f, reveal: true });
+      const nCorrect = rs.filter((r) => UB.isCorrect(a, r)).length;
+      m.append(h('div', { class: 'center muted', style: { fontSize: '1.1rem' } }, nCorrect + ' of ' + rs.length + ' got it right' + (rs.length ? ' (' + Math.round((100 * nCorrect) / rs.length) + '%)' : '')));
+    }
+  }
+
+  function renderBoard(m, podium, title, upto) {
+    const lb = UB.leaderboard(S.deck, responses, participants, S.state, upto ?? Infinity).filter((x) => x.score > 0 || participants.length < 30);
+    const f = S.settings.filter;
+    m.append(h('div', { class: 'stage-q', style: { textAlign: 'center' } }, UB.clean(title || 'Leaderboard', f)));
+    if (!lb.length) { m.append(h('div', { class: 'center big', style: { opacity: .8 } }, 'No quiz scores yet.')); return; }
+    if (podium) {
+      const order = [lb[1], lb[0], lb[2]];
+      m.append(h('div', { class: 'podium' }, ...order.map((x, k) => x ? h('div', { class: 'pod p' + [2, 1, 3][k] },
+        h('div', { class: 'who' }, UB.clean(x.name, f)), h('div', { class: 'pts' }, x.score + ' pts'),
+        h('div', { class: 'block' }, ['🥈', '🥇', '🥉'][k])) : h('div', { class: 'pod' }))));
+      if (window.confetti && !stage.confettiDone) { stage.confettiDone = true; setTimeout(() => window.confetti({ particleCount: 220, spread: 100, origin: { y: .6 } }), 2200); }
+    } else {
+      m.append(h('div', { class: 'lb' }, ...lb.slice(0, podium === false && upto != null ? 5 : 10).map((x, i) => h('div', { class: 'lb-row', style: { animationDelay: i * 90 + 'ms' } },
+        h('span', { class: 'pos' }, String(i + 1)), h('span', { class: 'nm' }, UB.clean(x.name, f)),
+        x.streak > 1 ? h('span', { title: 'streak' }, '🔥' + x.streak) : null,
+        x.last ? h('span', { class: 'gain' }, '+' + x.last) : null, h('span', {}, String(x.score))))));
+    }
+  }
+
+  function renderControls() {
+    const b = stage.bottom; b.innerHTML = '';
+    const a = cur(); const st = S.state;
+    const pending = questions.filter((q) => q.status === 'pending').length;
+    const openQ = questions.filter((q) => ['visible', 'pinned', 'pending'].includes(q.status)).length + privateQs.filter((q) => q.status === 'visible').length;
+    const btn = (icon, title, fn, on) => h('button', { class: 'icon-btn' + (on ? ' on' : ''), title, onclick: fn }, icon);
+    let nextLabel = '▶';
+    if (!S.settings.selfPaced && a && a.type === 'quiz' && st.phase === 'question') nextLabel = '⏭ Reveal';
+    b.append(...[
+      btn('◀', 'Previous (←)', prev),
+      h('button', { class: 'btn small', onclick: next, title: 'Next (→ / space)' }, nextLabel),
+      h('span', { class: 'stat' }, st.lobby ? (S.settings.selfPaced ? '📝 Self-paced' : 'Lobby') : (st.index + 1) + ' / ' + S.deck.length),
+      S.settings.selfPaced ? h('span', { class: 'stat' }, '✅ ' + selfStats().finished + ' finished') : null,
+      h('span', { class: 'stat' }, '👥 ' + participants.length + (a && UB.isInteractive(a) ? ' · ✍️ ' + curResponses(a).length : '')),
+      h('div', { class: 'grow' }),
+      a && UB.isInteractive(a) && a.type !== 'quiz' ? btn(st.hide ? '🙈' : '👁', st.hide ? 'Show results (h)' : 'Hide results (h)', toggleHide, st.hide) : null,
+      S.settings.selfPaced ? btn(st.closed ? '🔒' : '🔓', st.closed ? 'Reopen the session (students can answer again)' : 'Close submissions for the whole session', () => setState({ closed: !st.closed }), st.closed)
+        : a && UB.isInteractive(a) ? btn(st.locked ? '🔒' : '🔓', st.locked ? 'Unlock responses' : 'Lock responses', () => setState({ locked: !st.locked }), st.locked) : null,
+      a && UB.isInteractive(a) ? btn('🔄', 'Clear responses (start this activity over)', () => {
+        if (!confirm('Start this activity over? Current answers are kept in the database but hidden.')) return;
+        const rounds = Object.assign({}, st.rounds || {}); rounds[a.id] = roundOf(a) + 1;
+        setState({ rounds, locked: false, reveal: false, phase: a.type === 'quiz' ? 'question' : null, nonce: Date.now() });
+      }) : null,
+      h('span', { class: 'sep' }),
+      btn('📱', 'Join QR (q)', qrOverlay),
+      S.settings.qa ? h('button', { class: 'icon-btn', title: 'Q&A', onclick: qaPanel }, '🙋', openQ ? h('sup', { style: { color: 'var(--maroon)', fontWeight: 800 } }, (pending ? '⏳' : '') + openQ) : null) : null,
+      btn('🎲', 'Random student picker', pickerOverlay),
+      btn('⏱', 'Countdown timer', timerOverlay, !!(st.timer && st.timer.end)),
+      btn('⛶', 'Full screen (f)', fullscreen),
+      btn('🏠', 'Back to all my sessions', goHome),
+      btn('✕', 'Exit presenting (back to the editor)', stopPresenting)].filter(Boolean));
+  }
+
+  function fullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  function overlay(...kids) {
+    $$('.overlay', stage.root).forEach((x) => x.remove());
+    const o = h('div', { class: 'overlay', onclick: (e) => { if (e.target === o) o.remove(); } }, h('div', { class: 'box' }, ...kids));
+    stage.root.append(o); return o;
+  }
+  function qrOverlay() {
+    overlay(h('div', { class: 'qrbig', html: UB.qrSvg(UB.joinUrl(S.code), 10) }),
+      h('div', { style: { fontSize: '1.3rem' } }, UB.shortJoin()),
+      h('div', { style: { fontSize: '3rem', fontWeight: 800, color: 'var(--maroon)' } }, UB.fmtCode(S.code)));
+  }
+  function pickerOverlay() {
+    const pool = () => participants.map((p) => p.nickname).filter((n) => !picked.has(n));
+    const name = h('div', { class: 'picker-name' }, '🎲');
+    const excl = h('input', { type: 'checkbox', checked: true });
+    const spin = () => {
+      const list = excl.checked ? pool() : participants.map((p) => p.nickname);
+      if (!list.length) { name.textContent = participants.length ? 'Everyone has been picked!' : 'No one has joined yet'; return; }
+      name.classList.remove('done');
+      let k = 0, delay = 50;
+      const stepFn = () => {
+        name.textContent = UB.clean(list[Math.floor(Math.random() * list.length)], S.settings.filter);
+        k++; delay *= 1.12;
+        if (k < 28) setTimeout(stepFn, delay);
+        else { const win = list[Math.floor(Math.random() * list.length)]; name.textContent = UB.clean(win, S.settings.filter); name.classList.add('done'); picked.add(win); if (window.confetti) window.confetti({ particleCount: 80, spread: 70 }); }
+      };
+      stepFn();
+    };
+    overlay(h('h2', { style: { marginTop: 0 } }, '🎲 Random picker'), name,
+      h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '1rem' } },
+        h('button', { class: 'btn', onclick: spin }, 'Spin'),
+        h('label', { class: 'row muted', style: { fontSize: '.9rem' } }, excl, 'Skip people already picked'),
+        h('button', { class: 'btn small ghost', onclick: () => { picked.clear(); toast('Picker reset'); } }, 'Reset')));
+    spin();
+  }
+  function timerOverlay() {
+    const o = overlay(h('h2', { style: { marginTop: 0 } }, '⏱ Countdown'),
+      h('p', { class: 'muted' }, 'Shows on the screen and on students\' phones — great for seatwork.'),
+      h('div', { class: 'row wrap', style: { justifyContent: 'center' } },
+        ...[0.5, 1, 2, 3, 5, 10, 15].map((mn) => h('button', { class: 'btn ghost', onclick: () => { setState({ timer: { end: Date.now() + mn * 60000, dur: mn * 60000, id: Date.now() } }); o.remove(); } }, mn < 1 ? '30 s' : mn + ' min'))),
+      h('div', { class: 'row', style: { justifyContent: 'center', marginTop: '.8rem' } },
+        S.state.timer ? h('button', { class: 'btn small', onclick: () => { setState({ timer: null }); o.remove(); } }, 'Stop timer') : null));
+  }
+
+  // ---------- Q&A ----------
+  async function loadPrivate() {
+    if (!S || !KEY) return;
+    try {
+      const list = await api.listPrivate(S.code, KEY);
+      const sig = (l) => JSON.stringify(l.map((q) => [q.id, q.status, q.reply || '']));
+      const changed = sig(list) !== sig(privateQs);
+      privateQs = list; if (changed) redraw();
+    } catch (e) { /* database not updated yet, or offline */ }
+  }
+  function replyModal(q, after) {
+    const ta = h('textarea', { class: 'input', rows: 5, maxlength: 1000, placeholder: 'Type your reply…' });
+    ta.value = q.reply || '';
+    const save = async (text) => {
+      try { await api.reply(S.code, KEY, q.id, text); q.reply = text.trim() || null; m.close(); toast(text.trim() ? 'Reply sent.' : 'Reply removed.', 'ok'); if (after) after(); redraw(); if ($('#report')) renderReportBody(); }
+      catch (e) { toast(UB.errorText(e), 'err'); }
+    };
+    const m = modal(h('h3', {}, '💬 Reply to ' + (q.private ? 'a private question' : 'a question')),
+      h('div', { class: 'reply-q' }, h('p', {}, q.body), h('small', {}, (q.nickname === 'Anonymous' ? '🕶️ Anonymous' : q.nickname) + (q.private ? ' · 🔒 only this student will see your reply' : ' · everyone in the session will see your reply'))),
+      ta,
+      h('p', { class: 'muted', style: { fontSize: '.8rem', margin: '.3rem 0 0' } }, 'Shows as “' + UB.replyLabel(S.settings) + '”. Change the name in ⚙️ Settings.'),
+      h('div', { class: 'row', style: { justifyContent: 'space-between', marginTop: '1rem' } },
+        q.reply ? h('button', { class: 'btn ghost small', onclick: () => { if (confirm('Remove your reply?')) save(''); } }, '🗑 Remove reply') : h('span', {}),
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Cancel'),
+          h('button', { class: 'btn', onclick: () => { if (!ta.value.trim()) return toast('Type a reply first.'); save(ta.value); } }, q.reply ? 'Save' : 'Send reply'))));
+    setTimeout(() => ta.focus(), 50);
+  }
+  function privateList() {
+    const f = S.settings.filter;
+    const qs = privateQs.filter((q) => q.status !== 'hidden');
+    const wrap = h('div', { class: 'priv-box' }, h('div', { class: 'priv-head' }, '🔒 Private to you (' + qs.length + ')', h('small', {}, 'Other students never see these')));
+    if (!qs.length) wrap.append(h('p', { class: 'muted', style: { margin: '.3rem 0 0', fontSize: '.85rem' } }, 'No private questions yet.'));
+    const mod = (q, s) => api.moderate(S.code, KEY, q.id, s).then(loadPrivate).catch((e) => toast(UB.errorText(e), 'err'));
+    qs.slice().reverse().forEach((q) => wrap.append(h('div', { class: 'qa-item ' + (q.status === 'answered' ? 'answered' : '') },
+      h('div', { class: 'qa-body' }, h('p', {}, UB.clean(q.body, f)), h('small', {}, (q.nickname === 'Anonymous' ? '🕶️ Anonymous' : UB.clean(q.nickname, f)) + ' · ' + new Date(q.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (q.status === 'answered' ? ' · ✔ done' : ''))),
+      h('div', { class: 'qa-tools' },
+        h('button', { class: 'icon-btn', title: q.reply ? 'Edit reply' : 'Reply', onclick: () => replyModal(Object.assign({ private: true }, q), loadPrivate) }, '💬'),
+        h('button', { class: 'icon-btn', title: q.status === 'answered' ? 'Mark not done' : 'Mark done', onclick: () => mod(q, q.status === 'answered' ? 'visible' : 'answered') }, '✔'),
+        h('button', { class: 'icon-btn', title: 'Delete', onclick: () => { if (confirm('Delete this private question?')) mod(q, 'delete'); } }, '🗑')), UB.replyBox(q, S.settings))));
+    return wrap;
+  }
+  function sortedQs(includeHidden) {
+    const rank = { pinned: 0, pending: 1, visible: 2, answered: 3, hidden: 4 };
+    return questions.filter((q) => includeHidden || q.status !== 'hidden')
+      .sort((x, y) => rank[x.status] - rank[y.status] || y.upvotes - x.upvotes || Date.parse(x.created_at) - Date.parse(y.created_at));
+  }
+  function qaList(big) {
+    const f = S.settings.filter;
+    const list = h('div', { class: 'qa-list' + (big ? ' qa-big' : '') });
+    const qs = sortedQs(false).filter((q) => !big || q.status !== 'pending');
+    if (!qs.length) list.append(h('div', { class: 'muted center big' }, 'No questions yet. Students can ask from their phones 🙋'));
+    const mod = (q, s) => api.moderate(S.code, KEY, q.id, s).catch((e) => toast(UB.errorText(e), 'err'));
+    qs.forEach((q) => list.append(h('div', { class: 'qa-item ' + q.status },
+      h('div', { class: 'qa-votes' }, '▲', h('span', {}, String(q.upvotes))),
+      h('div', { class: 'qa-body' }, h('p', {}, UB.clean(q.body, f)), h('small', {}, (S.settings.anonymous || q.nickname === 'Anonymous' ? '🕶️ Anonymous' : UB.clean(q.nickname, f)) + (q.status === 'answered' ? ' · ✔ answered' : '') + (q.status === 'pending' ? ' · waiting for approval' : ''))),
+      h('div', { class: 'qa-tools' },
+        h('button', { class: 'icon-btn', title: q.reply ? 'Edit reply' : 'Reply', onclick: () => replyModal(q) }, '💬'),
+        q.status === 'pending' ? h('button', { class: 'icon-btn', title: 'Approve', onclick: () => mod(q, 'visible') }, '✅') : null,
+        q.status !== 'pending' ? h('button', { class: 'icon-btn', title: q.status === 'pinned' ? 'Unpin' : 'Pin to top', onclick: () => mod(q, q.status === 'pinned' ? 'visible' : 'pinned') }, '📌') : null,
+        q.status !== 'pending' ? h('button', { class: 'icon-btn', title: q.status === 'answered' ? 'Mark unanswered' : 'Mark answered', onclick: () => mod(q, q.status === 'answered' ? 'visible' : 'answered') }, '✔') : null,
+        h('button', { class: 'icon-btn', title: 'Hide', onclick: () => mod(q, 'hidden') }, '🙈'),
+        h('button', { class: 'icon-btn', title: 'Delete', onclick: () => { if (confirm('Delete this question?')) mod(q, 'delete'); } }, '🗑')), UB.replyBox(q, S.settings))));
+    return list;
+  }
+  function qaPanel() {
+    const ex = $('.side-panel', stage.root); if (ex) { ex.remove(); return; }
+    const p = h('div', { class: 'side-panel' });
+    const draw = () => {
+      p.innerHTML = '';
+      p.append(h('div', { class: 'row', style: { marginBottom: '.6rem' } }, h('h3', { class: 'grow', style: { margin: 0 } }, '🙋 Questions'),
+        h('button', { class: 'icon-btn', onclick: () => p.remove() }, '✕')), privateList(), qaList(false));
+    };
+    draw();
+    p.redraw = draw;
+    stage.root.append(p);
+  }
+  // keep the side panel fresh
+  const origRender = renderStage;
+  renderStage = function () { origRender(); const p = stage && $('.side-panel', stage.root); if (p && p.redraw) p.redraw(); };
+
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  route();
+})();

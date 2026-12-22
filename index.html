@@ -4,36 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#014421">
-  <link rel="icon" href="img/favicon.png?v=1.13.4">
+  <link rel="icon" href="img/favicon.png?v=1.13.5">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="GrupMate">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.13.4">
+  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.13.5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/grupmate.css?v=1.13.4">
+  <link rel="stylesheet" href="css/grupmate.css?v=1.13.5">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script defer src="js/config.js?v=1.13.4"></script>
-  <script defer src="js/backend.js?v=1.13.4"></script>
-  <script defer src="js/common.js?v=1.13.4"></script>
+  <script defer src="js/config.js?v=1.13.5"></script>
+  <script defer src="js/backend.js?v=1.13.5"></script>
+  <script defer src="js/common.js?v=1.13.5"></script>
   <title>GrupMate — join a session</title>
   <style>
-    .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#014421;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;z-index:9999;transition:opacity .25s}
-    .splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
-    .splash b{font-size:1.5rem;letter-spacing:.3px}.splash b span{color:#F3AA2C}
-    .splash i{width:26px;height:26px;border:3px solid rgba(255,255,255,.3);border-top-color:#F3AA2C;border-radius:50%;animation:gmsp .8s linear infinite}
+    .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 42%,#0a5a30 0,#014421 55%,#012e16 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;z-index:9999;transition:opacity .45s ease}
+    .splash .orbit{position:relative;width:230px;height:230px;display:grid;place-items:center}
+    .splash img{width:120px;height:120px;border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.4);animation:gmpulse 1.6s ease-in-out infinite}
+    .splash .ring{position:absolute;inset:0;animation:gmspin 2.4s linear infinite}
+    .splash .ring.r2{inset:22px;animation-duration:3.6s;animation-direction:reverse}
+    .splash .tri{position:absolute;left:50%;top:50%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #F3AA2C;margin:-8px 0 0 -9px}
+    .splash .r2 .tri{border-bottom-color:rgba(243,170,44,.55);border-left-width:6px;border-right-width:6px;border-bottom-width:11px;margin:-5px 0 0 -6px}
+    .splash .ring .tri:nth-child(1){transform:rotate(0deg) translateY(-115px)}
+    .splash .ring .tri:nth-child(2){transform:rotate(120deg) translateY(-115px)}
+    .splash .ring .tri:nth-child(3){transform:rotate(240deg) translateY(-115px)}
+    .splash .r2 .tri:nth-child(1){transform:rotate(60deg) translateY(-93px)}
+    .splash .r2 .tri:nth-child(2){transform:rotate(180deg) translateY(-93px)}
+    .splash .r2 .tri:nth-child(3){transform:rotate(300deg) translateY(-93px)}
+    .splash b{font-size:2.1rem;font-weight:800;letter-spacing:.4px}.splash b span{color:#F3AA2C}
+    .splash small{font-size:.85rem;opacity:.75;margin-top:-14px}
     .splash.gone{opacity:0;pointer-events:none}
-    @keyframes gmsp{to{transform:rotate(360deg)}}
+    @keyframes gmspin{to{transform:rotate(360deg)}}
+    @keyframes gmpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+    @media (prefers-reduced-motion:reduce){.splash .ring,.splash img{animation:none}}
   </style>
 </head>
 <body>
-  <div class="splash" id="splash"><img src="img/icon-192.png?v=1.13.4" alt=""><b>Grup<span>Mate</span></b><i></i></div>
+  <div class="splash" id="splash"><div class="orbit"><div class="ring"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><div class="ring r2"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><img src="img/icon-192.png?v=1.13.5" alt=""></div><b>Grup<span>Mate</span></b><small>Loading…</small></div>
   <div class="landing">
     <div class="panel">
-      <div class="brand" style="font-size:2.4rem"><img src="img/logo.png?v=1.13.4" alt="" class="logo">Grup<b>Mate</b> <span class="beta">BETA</span></div>
+      <div class="brand" style="font-size:2.4rem"><img src="img/logo.png?v=1.13.5" alt="" class="logo">Grup<b>Mate</b> <span class="beta">BETA</span></div>
       <p class="muted" style="margin-top:.2rem">Live quizzes, polls, word clouds &amp; Q&amp;A</p>
       <form id="joinForm" autocomplete="off">
         <label class="lbl" for="code" style="text-align:left">Enter the code on the screen</label>
