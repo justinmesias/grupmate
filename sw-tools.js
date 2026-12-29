@@ -1,5 +1,5 @@
 /* GrupMate © 2026 John Justin C. Mesias. All rights reserved.
- * Lets NameWheel and CodeName open without internet after the first visit. It looks after those pages only.
+ * Lets NameWheel, CodeName and QuizBee open without internet after the first visit. It looks after those pages only.
  * Live sessions keep using sw.js, which always uses the network. */
 const CACHE = 'grupmate-tools-v1';
 // Save the page and everything it uses during the first visit.
@@ -17,7 +17,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 // Newest copy first; the saved copy only when there is no connection.
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  const mine = u.origin === location.origin, font = /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  const mine = u.origin === location.origin, font = /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) || (u.hostname === 'cdn.jsdelivr.net' && u.pathname.startsWith('/npm/katex@'));
   if (e.request.method !== 'GET' || !(mine || font) || u.searchParams.has('check')) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE), key = mine ? u.origin + u.pathname : e.request.url;
