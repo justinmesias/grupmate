@@ -4,21 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#014421">
-  <link rel="icon" href="img/favicon.png?v=1.23.0">
+  <link rel="icon" href="img/favicon.png?v=1.23.1">
   <link rel="manifest" href="quizbee.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="QuizBee">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.23.0">
+  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.23.1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/grupmate.css?v=1.23.0">
-  <link rel="stylesheet" href="css/tools.css?v=1.23.0">
-  <script defer src="js/common.js?v=1.23.0"></script>
-  <script defer src="js/confetti.js?v=1.23.0"></script>
+  <link rel="stylesheet" href="css/grupmate.css?v=1.23.1">
+  <link rel="stylesheet" href="css/tools.css?v=1.23.1">
+  <script defer src="js/common.js?v=1.23.1"></script>
+  <script defer src="js/confetti.js?v=1.23.1"></script>
   <title>GrupMate QuizBee</title>
   <meta name="description" content="A free quiz bee tool without phones, with rounds, a timer, live standings and clinchers for ties.">
+  <meta property="og:site_name" content="GrupMate">
+  <meta property="og:title" content="GrupMate QuizBee">
+  <meta property="og:description" content="Run a quiz bee with just a projector.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://grupmate.justinmesias.com/quizbee">
+  <meta property="og:image" content="https://justinmesias.com/share-quizbee.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 42%,#0a5a30 0,#014421 55%,#012e16 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;z-index:9999;transition:opacity .45s ease}
     .splash .orbit{position:relative;width:230px;height:230px;display:grid;place-items:center}
@@ -44,14 +53,14 @@
   </style>
 </head>
 <body>
-  <div class="splash" id="splash"><div class="orbit"><div class="ring"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><div class="ring r2"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><img src="img/icon-192.png?v=1.23.0" alt=""></div><b>Grup<span>Mate</span></b><small>Loading…</small></div>
+  <div class="splash" id="splash"><div class="orbit"><div class="ring"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><div class="ring r2"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><img src="img/icon-192.png?v=1.23.1" alt=""></div><b>Grup<span>Mate</span></b><small>Loading…</small></div>
   <div id="app"></div>
-  <script defer src="js/random.js?v=1.23.0"></script>
-  <script defer src="js/tools.js?v=1.23.0"></script>
-  <script defer src="js/pics.js?v=1.23.0"></script>
-  <script defer src="js/sheet.js?v=1.23.0"></script>
-  <script defer src="js/pick.js?v=1.23.0"></script>
-  <script defer src="js/bee.js?v=1.23.0"></script>
+  <script defer src="js/random.js?v=1.23.1"></script>
+  <script defer src="js/tools.js?v=1.23.1"></script>
+  <script defer src="js/pics.js?v=1.23.1"></script>
+  <script defer src="js/sheet.js?v=1.23.1"></script>
+  <script defer src="js/pick.js?v=1.23.1"></script>
+  <script defer src="js/bee.js?v=1.23.1"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw-tools.js", { scope: "./quizbee" }).catch(() => {}));</script>
 <!-- Visit counter --><script>addEventListener("load",()=>setTimeout(()=>{if(!/(^|\.)justinmesias\.com$/.test(location.hostname)||/(sync|token)=/.test(location.hash))return;const s=document.createElement("script");s.type="module";s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token":"779cdd6bf00d44cc8401d87b72905948","spa":false}');document.body.append(s)},1500))</script>
 </body>
