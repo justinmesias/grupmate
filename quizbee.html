@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#014421">
-  <link rel="icon" href="img/favicon.png?v=1.23.2">
+  <link rel="icon" href="img/favicon.png?v=1.23.3">
   <link rel="manifest" href="quizbee.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="QuizBee">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.23.2">
+  <link rel="apple-touch-icon" href="img/icon-180.png?v=1.23.3">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/grupmate.css?v=1.23.2">
-  <link rel="stylesheet" href="css/tools.css?v=1.23.2">
-  <script defer src="js/common.js?v=1.23.2"></script>
-  <script defer src="js/confetti.js?v=1.23.2"></script>
+  <link rel="stylesheet" href="css/grupmate.css?v=1.23.3">
+  <link rel="stylesheet" href="css/tools.css?v=1.23.3">
+  <script defer src="js/common.js?v=1.23.3"></script>
+  <script defer src="js/confetti.js?v=1.23.3"></script>
   <title>GrupMate QuizBee</title>
   <meta name="description" content="A free quiz bee tool without phones, with rounds, a timer, live standings and clinchers for ties.">
   <meta property="og:site_name" content="GrupMate">
@@ -43,7 +43,8 @@
     .splash .r2 .tri:nth-child(2){transform:rotate(180deg) translateY(-93px)}
     .splash .r2 .tri:nth-child(3){transform:rotate(300deg) translateY(-93px)}
     .splash b{font-size:2.1rem;font-weight:800;letter-spacing:.4px}.splash b span{color:#F3AA2C}
-    .splash small{font-size:.85rem;opacity:.75;margin-top:-14px}
+    .splash em{font-style:normal;font-size:1rem;font-weight:600;letter-spacing:.3px;margin-top:-16px}
+    .splash small{font-size:.85rem;opacity:.75;margin-top:-6px}
     .splash.gone{opacity:0;pointer-events:none}
     @keyframes gmspin{to{transform:rotate(360deg)}}
     @keyframes gmpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
@@ -53,14 +54,14 @@
   </style>
 </head>
 <body>
-  <div class="splash" id="splash"><div class="orbit"><div class="ring"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><div class="ring r2"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><img src="img/icon-192.png?v=1.23.2" alt=""></div><b>Grup<span>Mate</span></b><small>Loading…</small></div>
+  <div class="splash" id="splash"><div class="orbit"><div class="ring"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><div class="ring r2"><i class="tri"></i><i class="tri"></i><i class="tri"></i></div><img src="img/icon-192.png?v=1.23.3" alt=""></div><b>Grup<span>Mate</span></b><em>justinmesias.com</em><small>Loading…</small></div>
   <div id="app"></div>
-  <script defer src="js/random.js?v=1.23.2"></script>
-  <script defer src="js/tools.js?v=1.23.2"></script>
-  <script defer src="js/pics.js?v=1.23.2"></script>
-  <script defer src="js/sheet.js?v=1.23.2"></script>
-  <script defer src="js/pick.js?v=1.23.2"></script>
-  <script defer src="js/bee.js?v=1.23.2"></script>
+  <script defer src="js/random.js?v=1.23.3"></script>
+  <script defer src="js/tools.js?v=1.23.3"></script>
+  <script defer src="js/pics.js?v=1.23.3"></script>
+  <script defer src="js/sheet.js?v=1.23.3"></script>
+  <script defer src="js/pick.js?v=1.23.3"></script>
+  <script defer src="js/bee.js?v=1.23.3"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw-tools.js", { scope: "./quizbee" }).catch(() => {}));</script>
 <!-- Visit counter --><script>addEventListener("load",()=>setTimeout(()=>{if(!/(^|\.)justinmesias\.com$/.test(location.hostname)||/(sync|token)=/.test(location.hash))return;const s=document.createElement("script");s.type="module";s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token":"779cdd6bf00d44cc8401d87b72905948","spa":false}');document.body.append(s)},1500))</script>
 </body>
